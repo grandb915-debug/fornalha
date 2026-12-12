@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#120605">
 <title>Fornalha</title>
-<meta name="claude:search" content="Aplicativo pessoal de disciplina diária guiado por um mentor virtual original, o Comandante Fornalha, que cobra e motiva com falas confiantes. A pessoa marca tarefas do dia num ciclo de 14 dias, acompanha sequência, nível e chama de progresso, registra peso com gráfico e anota sono, passos e calorias. Visual escuro com fogo, brasas e animações de conquista, no estilo de um app de hábitos gamificado.">
+<meta name="claude:search" content="Aplicativo pessoal de disciplina diária guiado por um mentor virtual original, Kagutsuchi, que cobra e motiva com falas confiantes. A pessoa marca tarefas do dia num ciclo de 14 dias, acompanha sequência, nível e chama de progresso, registra peso com gráfico e anota sono, passos e calorias. Visual escuro com fogo, brasas e animações de conquista, no estilo de um app de hábitos gamificado.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -67,6 +67,9 @@ button{cursor:pointer}
 .secao h3{font-size:22px}
 .secao span{color:var(--mut);font-size:14px}
 .tasks{display:grid;gap:10px}
+.onde{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:10px}
+.onde button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--mut);font-weight:800;font-size:15px}
+.onde button.on{background:var(--fire);color:#fff}
 .task{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:68px;transition:background .25s,border-color .25s,transform .12s;overflow:hidden}
 .task:active{transform:scale(.97)}
 .task .ic{width:44px;height:44px;border-radius:12px;background:var(--bg3);display:grid;place-items:center;color:var(--fire)}
@@ -156,9 +159,9 @@ nav a.on{color:var(--gold);background:var(--bg3)}
   <header class="hero">
     <div class="palco">
       <div class="raios"></div>
-      <div class="tag"><span>COMANDANTE</span>FORNALHA</div>
+      <div class="tag"><span>MENTOR</span>KAGUTSUCHI</div>
       <div class="topo"><button class="mini" id="som" type="button">Som: ligado</button></div>
-      <button id="mentor" type="button" aria-label="Falar com o Comandante Fornalha">
+      <button id="mentor" type="button" aria-label="Falar com Kagutsuchi">
       <svg viewBox="0 0 300 340" aria-hidden="true">
         <defs>
           <linearGradient id="fogo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7261e"/><stop offset=".45" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
@@ -256,6 +259,7 @@ nav a.on{color:var(--gold);background:var(--bg3)}
   <!-- HOJE -->
   <section class="aba" id="aba-hoje">
     <div class="secao"><h3>Missões de hoje</h3><span id="faltam"></span></div>
+    <div class="onde" role="group" aria-label="Onde você treina hoje"><button type="button" data-onde="acad">Academia</button><button type="button" data-onde="casa">Em casa</button></div>
     <div class="tasks" id="tasks"></div>
     <p class="nota">Toque numa missão para marcar como feita. Toque de novo para desmarcar.</p>
   </section>
@@ -355,18 +359,18 @@ leitura:{n:'Ler 20 páginas',d:'Do livro da cabeceira. Página pulada não conta
 prot:{n:'Bater 140 g de proteína',d:'Cerca de 1,8 g por kg. Divida em 4 refeições com 30–40 g: ovos, carne, frango, peixe, laticínios, whey.',i:'agua'},
 passos:{n:'8.000 passos ou mais',d:'Fora do treino. É o cardio invisível que seca o corpo.',i:'corre'},
 dormir:{n:'Deitar até as 23h',d:'Meta: 7 a 9 horas de sono. Músculo cresce dormindo, não no ferro.',i:'lua'},
-sup_a:{n:'Força: superior A',d:'Supino 4x5–8 · remada curvada 4x6–8 · desenvolvimento 3x6–8 · barra fixa 3x máx. Pare a 1–2 reps da falha. Bateu o topo das reps? Sobe a carga na próxima.',i:'forca'},
-inf_a:{n:'Força: inferior A',d:'Agachamento 4x5–8 · stiff 3x6–8 · afundo 3x8–10 cada perna · panturrilha 3x10–15. Descanso de 2–3 min nos pesados.',i:'forca'},
-sup_b:{n:'Hipertrofia: superior B',d:'Supino inclinado 3x8–12 · puxada 3x8–12 · paralelas 3x8–12 · remada unilateral 3x10–12 · elevação lateral 3x12–20 · rosca e tríceps 3x10–15.',i:'forca'},
-inf_b:{n:'Hipertrofia: inferior B',d:'Leg press 3x10–15 · terra romeno 3x8–12 · flexora 3x10–15 · búlgaro 3x10 cada · elevação de pernas na barra 3x10–15.',i:'forca'},
-cali:{n:'Calistenia de lutador',d:'Flexões 5 séries parando a 2 reps da falha · barra 4 séries · pistol assistido 3x6 cada · hollow 4x30 s. Anote o total de flexões.',i:'forca'},
+sup_a:{n:'Força: superior A',d:'Supino 4x5–8 · remada curvada 4x6–8 · desenvolvimento 3x6–8 · barra fixa 3x máx. Pare a 1–2 reps da falha. Bateu o topo das reps? Sobe a carga na próxima.',c:'Flexão com pés elevados 4x (2 antes da falha) · remada invertida embaixo de uma mesa firme 4x6–10 · pike push-up 3x6–10 · flexão diamante 3x (2 antes da falha). Mochila cheia de livros nas costas para pesar.',i:'forca'},
+inf_a:{n:'Força: inferior A',d:'Agachamento 4x5–8 · stiff 3x6–8 · afundo 3x8–10 cada perna · panturrilha 3x10–15. Descanso de 2–3 min nos pesados.',c:'Búlgaro com mochila pesada 4x8–12 cada · pistol segurando na porta 3x5 cada · ponte de glúteo com uma perna 3x10–15 · panturrilha com uma perna no degrau 3x15–20.',i:'forca'},
+sup_b:{n:'Hipertrofia: superior B',d:'Supino inclinado 3x8–12 · puxada 3x8–12 · paralelas 3x8–12 · remada unilateral 3x10–12 · elevação lateral 3x12–20 · rosca e tríceps 3x10–15.',c:'Flexão arqueiro 3x6–10 cada lado · remada invertida 3x10–15 · mergulho entre duas cadeiras 3x10–15 · pike push-up 3x8–12 · flexão fechada 3x (2 antes da falha).',i:'forca'},
+inf_b:{n:'Hipertrofia: inferior B',d:'Leg press 3x10–15 · terra romeno 3x8–12 · flexora 3x10–15 · búlgaro 3x10 cada · elevação de pernas na barra 3x10–15.',c:'Agachamento com mochila 3x15–25, descendo em 3 s · afundo reverso 3x12 cada · ponte com pés na cadeira 3x12–15 · agachamento cossaco 3x8 cada · elevação de pernas deitado 3x15.',i:'forca'},
+cali:{n:'Calistenia de lutador',d:'Flexões 5 séries parando a 2 reps da falha · barra 4 séries · pistol assistido 3x6 cada · hollow 4x30 s. Anote o total de flexões.',c:'Sem barra? Troque por remada invertida embaixo da mesa ou com toalha presa na porta, 4 séries.',i:'forca'},
 core:{n:'Core de aço: 10 min',d:'Dead bug, pallof e prancha lateral, 3 séries de cada. Abdômen que segura golpe, não só faz crunch.',i:'core'},
-z2:{n:'Zona 2: 40 min',d:'Corrida leve, bike ou escada num ritmo em que dá pra falar frases. Constrói o motor sem roubar o músculo.',i:'corre'},
-tiro:{n:'Intervalado: 8 tiros',d:'Aqueça 10 min. 8x 1 min forte (8 de 10) + 2 min leve. Desaquece 5 min.',i:'corre'},
-longo:{n:'Corrida longa: 7 km',d:'Zona 2, sem olhar o relógio. Paciência também é força.',i:'corre'},
+z2:{n:'Zona 2: 40 min',d:'Corrida leve, bike ou escada num ritmo em que dá pra falar frases. Constrói o motor sem roubar o músculo.',c:'Subir e descer escada, ou polichinelo alternado com corrida parada, em ritmo leve por 40 min.',i:'corre'},
+tiro:{n:'Intervalado: 8 tiros',d:'Aqueça 10 min. 8x 1 min forte (8 de 10) + 2 min leve. Desaquece 5 min.',c:'8x 40 s de burpee ou corrida parada no máximo + 80 s leve.',i:'corre'},
+longo:{n:'Corrida longa: 7 km',d:'Zona 2, sem olhar o relógio. Paciência também é força.',c:'Sem rua? 50 min de escada ou corrida parada em ritmo leve.',i:'corre'},
 run5:{n:'Correr 5 km',d:'Ritmo confortável a moderado. Anote o tempo.',i:'corre'},
 luta:{n:'Shadowboxing: 6 rounds de 3 min',d:'Golpes, esquivas, base e trabalho de pés. 1 min de descanso entre rounds.',i:'forca'},
-teste:{n:'Teste do caçador',d:'Máximo de flexões em 2 min e 5 km cronometrado. Anote no diário e compare com 2 semanas atrás.',i:'forca'},
+teste:{n:'Teste do caçador',d:'Máximo de flexões em 2 min e 5 km cronometrado. Anote no diário e compare com 2 semanas atrás.',c:'Sem rua? Troque os 5 km por 100 burpees cronometrados.',i:'forca'},
 mob:{n:'Mobilidade: 20 min',d:'Quadril, tornozelo, coluna torácica e ombros. Corpo de lutador é forte E flexível.',i:'core'},
 camin:{n:'Caminhada de 60 min',d:'Recuperação ativa. Celular no bolso.',i:'corre'},
 gelo:{n:'Banho gelado: 2–3 min',d:'Só em dia sem musculação. Gelo logo depois do ferro atrapalha o ganho de músculo.',i:'gelo'},
@@ -611,12 +615,16 @@ function xp(){let s=0;for(const k in S.dias){const t=tarefas(pd(k));const f=feit
 
 /* ---------- RENDER HOJE ---------- */
 let hojeK=kd(new Date());
+let onde='acad';try{onde=localStorage.getItem(LK+'-onde')||'acad'}catch(e){}
+const marcaOnde=()=>document.querySelectorAll('.onde button').forEach(b=>b.classList.toggle('on',b.dataset.onde===onde));
+document.querySelector('.onde').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;onde=b.dataset.onde;try{localStorage.setItem(LK+'-onde',onde)}catch(e){}marcaOnde();render();diz(onde==='casa'?'Em casa? Ótimo. Sala vira dojo. Mochila vira anilha. Desculpa não entra.':'Academia. Ferro pesado e execução limpa. Vai.',true)});
+marcaOnde();
 function render(){
   const hoje=new Date();hojeK=kd(hoje);
   const i=idx(hoje),p=PLAN[i],lista=tarefas(hoje),f=feitos(hojeK);
   $('#dataTxt').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   $('#diaTitulo').textContent=p.t;
-  $('#tasks').innerHTML=lista.map(id=>{const t=T[id];return`<button type="button" class="task${f.includes(id)?' ok':''}" data-id="${id}"><span class="ic">${IC[t.i]}</span><span><b>${t.n}</b><small>${t.d}</small></span><span class="xp">+10</span></button>`}).join('');
+  $('#tasks').innerHTML=lista.map(id=>{const t=T[id];return`<button type="button" class="task${f.includes(id)?' ok':''}" data-id="${id}"><span class="ic">${IC[t.i]}</span><span><b>${t.n}</b><small>${onde==='casa'&&t.c?'<b style="display:inline;color:var(--gold);font-size:13px">EM CASA · </b>'+t.c:t.d}</small></span><span class="xp">+10</span></button>`}).join('');
   atualiza();
   renderCiclo();
 }
