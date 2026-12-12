@@ -29,7 +29,15 @@ button{cursor:pointer}
 #mentor svg{width:100%;height:100%;display:block;overflow:visible}
 #mentor.grita svg{animation:grita .5s}
 @keyframes grita{0%,100%{transform:none}15%{transform:translate(-4px,2px) scale(1.03)}30%{transform:translate(4px,-3px) scale(1.05)}50%{transform:translate(-3px,1px) scale(1.04)}75%{transform:translate(2px,0) scale(1.02)}}
-.boca2{display:none}#mentor.grita .boca1{display:none}#mentor.grita .boca2{display:inline}
+.sb-bravo,.olhos-fechados,.boca-grito,.boca-orgulho,.boca-bravo{display:none}
+#mentor.grita .boca-sorriso,#mentor.orgulho .boca-sorriso,#mentor.bravo .boca-sorriso{display:none}
+#mentor.grita .boca-grito{display:inline}#mentor.bravo .boca-bravo{display:inline}
+#mentor.orgulho .boca-orgulho,#mentor.orgulho .olhos-fechados{display:inline}#mentor.orgulho .olhos-abertos{display:none}
+#mentor.bravo .sb-normal,#mentor.grita .sb-normal{display:none}#mentor.bravo .sb-bravo,#mentor.grita .sb-bravo{display:inline}
+.punho{transform-origin:247px 140px;animation:punho 1.2s ease-in-out infinite alternate}
+@keyframes punho{to{transform:translateY(-4px) scale(1.03)}}
+#mentor.grita .punho{animation:soco .5s}
+@keyframes soco{30%{transform:translate(-6px,-10px) scale(1.12)}}
 .cabelo{transform-origin:150px 130px;animation:chama 1s ease-in-out infinite alternate}
 @keyframes chama{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.04) skewX(-1.5deg)}100%{transform:scaleY(.98) skewX(1.5deg)}}
 .aura{transform-origin:150px 330px;animation:aura 1.4s ease-in-out infinite alternate}
@@ -165,70 +173,84 @@ nav a.on{color:var(--gold);background:var(--bg3)}
       <svg viewBox="0 0 300 340" aria-hidden="true">
         <defs>
           <linearGradient id="fogo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7261e"/><stop offset=".45" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
-          <linearGradient id="couro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2024"/><stop offset="1" stop-color="#0c0809"/></linearGradient>
+          <linearGradient id="couro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2e2428"/><stop offset="1" stop-color="#0a0708"/></linearGradient>
           <filter id="brilha" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter>
         </defs>
+        <path class="aura" d="M6 340 Q-4 240 40 206 Q28 160 58 140 Q48 98 80 80 Q78 36 116 24 Q132 -8 156 -10 Q184 -2 196 30 Q236 40 236 84 Q270 96 262 140 Q296 162 284 210 Q304 250 296 340Z" fill="url(#fogo)" opacity=".5"/>
         <g stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-        <!-- aura -->
-        <path class="aura" d="M10 340 Q0 250 40 214 Q30 170 60 150 Q50 110 78 92 Q74 50 110 36 Q124 2 150 -6 Q176 2 190 36 Q226 50 222 92 Q250 110 240 150 Q270 170 260 214 Q300 250 290 340Z" fill="url(#fogo)" stroke="none" opacity=".55"/>
-        <!-- ombros / jaqueta -->
-        <path d="M14 342 L24 266 Q36 238 92 226 L128 218 L150 252 L172 218 L208 226 Q264 238 276 266 L286 342Z" fill="url(#couro)"/>
-        <path d="M128 218 L150 252 L172 218 L170 300 L130 300Z" fill="#7a120d"/>
-        <path d="M150 262 q-7 8 -3 15 q-7 -2 -7 5 q0 8 10 8 q10 0 10 -8 q0 -7 -7 -5 q4 -7 -3 -15Z" fill="#ffc93c" stroke-width="2"/>
-        <!-- dragonas -->
-        <path d="M26 258 L84 234 L92 252 L34 278Z" fill="#ffc93c"/>
-        <path d="M274 258 L216 234 L208 252 L266 278Z" fill="#ffc93c"/>
-        <path d="M40 276 l-4 14 M52 271 l-3 14 M64 266 l-2 14 M76 261 l-1 14 M260 276 l4 14 M248 271 l3 14 M236 266 l2 14 M224 261 l1 14" stroke="#ffc93c" stroke-width="3"/>
+        <!-- casaco e tronco -->
+        <path d="M14 342 L28 262 Q48 234 104 224 L120 234 L112 342Z" fill="url(#couro)"/>
+        <path d="M268 342 L262 270 Q248 240 196 226 L168 236 L178 342Z" fill="url(#couro)"/>
+        <path d="M104 224 L120 234 L142 246 L168 236 L196 226 L178 342 L112 342Z" fill="#2a2326"/>
+        <path d="M118 266 Q140 282 168 264 M142 284 L142 340" fill="none" stroke="#0d0a0b" stroke-width="2.5"/>
+        <path d="M170 238 L178 342 L196 342 L196 232Z" fill="#141012" stroke="none"/>
+        <path d="M104 224 L120 234 L112 304 L94 250Z" fill="#c4170f"/>
+        <path d="M196 226 L168 236 L178 304 L198 252Z" fill="#c4170f"/>
+        <path d="M100 262 l6 -8 l2 10 l6 -6 M186 262 l6 -8 l2 10 l6 -6" fill="none" stroke="#ffc93c" stroke-width="2"/>
+        <!-- dragona -->
+        <path d="M26 256 L84 230 L94 248 L36 276Z" fill="#ffc93c"/>
+        <path d="M40 276 l-4 15 M52 271 l-3 15 M64 266 l-2 15 M76 261 l-1 15" stroke="#ffc93c" stroke-width="3"/>
+        <!-- gola -->
+        <path d="M96 232 L104 192 L124 214 L118 238Z" fill="#1d1517"/><path d="M104 228 L108 204 L120 216 L116 232Z" fill="#c4170f" stroke-width="2"/>
+        <path d="M190 230 L182 190 L162 212 L168 238Z" fill="#1d1517"/><path d="M182 226 L178 202 L166 214 L170 230Z" fill="#c4170f" stroke-width="2"/>
         <!-- pescoço -->
-        <path d="M128 192 L172 192 L176 236 L150 252 L124 236Z" fill="#d9925f"/>
-        <path d="M150 214 L172 200 L176 236 L150 252Z" fill="#b8703f" stroke="none"/>
-        <!-- gola alta -->
-        <path d="M92 232 L114 186 L136 222 L124 262Z" fill="#1d1517"/><path d="M102 230 L115 198 L128 224 L120 248Z" fill="#c4170f" stroke-width="2"/>
-        <path d="M208 232 L186 186 L164 222 L176 262Z" fill="#1d1517"/><path d="M198 230 L185 198 L172 224 L180 248Z" fill="#c4170f" stroke-width="2"/>
+        <path d="M118 194 L164 196 L168 242 L142 250 L114 240Z" fill="#e3a06d"/>
+        <path d="M118 198 L166 198 L162 216 L142 226 L120 214Z" fill="#a95f35" stroke="none"/>
+        <path d="M128 226 L134 244 M156 226 L150 244" stroke="#a95f35" stroke-width="2"/>
         <!-- orelhas -->
-        <path d="M108 148 L98 146 L100 172 L112 178Z M192 148 L202 146 L200 172 L188 178Z" fill="#d9925f"/>
-        <circle cx="101" cy="178" r="4" fill="none" stroke="#ffc93c" stroke-width="2.5"/>
+        <path d="M100 146 L88 140 L90 168 L104 176Z" fill="#c07a48"/>
+        <path d="M184 144 L196 138 L194 164 L180 172Z" fill="#e3a06d"/>
+        <circle cx="92" cy="174" r="4" fill="none" stroke="#ffc93c" stroke-width="2.5"/>
         <!-- rosto -->
-        <path d="M108 116 L192 116 L196 150 L188 178 L174 202 L150 214 L126 202 L112 178 L104 150Z" fill="#eaa877"/>
-        <path d="M150 214 L174 202 L188 178 L196 150 L192 132 L180 170 L162 200Z" fill="#c9824f" stroke="none"/>
-        <path d="M108 118 L192 118 L190 134 L110 134Z" fill="#c9824f" stroke="none" opacity=".7"/>
-        <!-- sobrancelhas -->
-        <path d="M112 142 L144 150 L142 158 L114 152Z" fill="#1a0705"/>
-        <path d="M188 142 L156 150 L158 158 L186 152Z" fill="#1a0705"/>
-        <!-- olhos -->
-        <path d="M118 158 L142 161 L138 168 L123 167Z" fill="#fff6e0" stroke-width="2.5"/>
-        <path d="M182 158 L158 161 L162 168 L177 167Z" fill="#fff6e0" stroke-width="2.5"/>
-        <g class="olho" stroke="none"><circle cx="133" cy="163.5" r="6" fill="#ffc93c" filter="url(#brilha)"/><circle cx="167" cy="163.5" r="6" fill="#ffc93c" filter="url(#brilha)"/></g>
-        <circle cx="133" cy="163.5" r="3.6" fill="#ffb300" stroke="none"/><circle cx="167" cy="163.5" r="3.6" fill="#ffb300" stroke="none"/>
-        <circle cx="133" cy="163.5" r="1.6" fill="#000" stroke="none"/><circle cx="167" cy="163.5" r="1.6" fill="#000" stroke="none"/>
-        <path d="M116 157 L143 160 M184 157 L157 160" stroke-width="4"/>
+        <path d="M100 116 L182 112 L188 144 L182 170 L168 196 L142 212 L120 202 L106 180 L98 148Z" fill="#eeb07e"/>
+        <path d="M100 116 L114 118 L110 150 L116 178 L130 200 L142 212 L120 202 L106 180 L98 148Z" fill="#c07a48" stroke="none"/>
+        <path d="M158 172 L180 160 L174 178Z M126 206 L142 212 L160 200 L142 206Z" fill="#c07a48" stroke="none"/>
+        <path d="M102 118 L182 114 L184 130 L104 134Z" fill="#a95f35" stroke="none" opacity=".55"/>
         <!-- cicatriz -->
-        <path d="M126 136 L136 182" stroke="#8e2f20" stroke-width="3.5" fill="none"/>
-        <path d="M124 160 L132 157 M128 172 L136 169" stroke="#8e2f20" stroke-width="2.5"/>
+        <path d="M117 132 L126 178" stroke="#8e2f20" stroke-width="3.5" fill="none"/>
+        <path d="M114 154 L124 150 M118 166 L128 162" stroke="#8e2f20" stroke-width="2.5"/>
+        <!-- sobrancelhas -->
+        <g class="sb-normal"><path d="M106 140 L136 147 L134 155 L108 149Z M178 134 L150 145 L151 153 L177 143Z" fill="#1a0705"/></g>
+        <g class="sb-bravo"><path d="M104 134 L138 152 L135 159 L104 143Z M180 128 L148 151 L151 158 L180 137Z" fill="#1a0705"/></g>
+        <!-- olhos -->
+        <g class="olhos-abertos">
+          <path d="M110 154 L135 157 L131 165 L115 164Z M174 150 L150 156 L154 164 L170 161Z" fill="#fff6e0" stroke-width="2.5"/>
+          <g class="olho" stroke="none"><circle cx="125" cy="160" r="6.5" fill="#ffc93c" filter="url(#brilha)"/><circle cx="160" cy="158" r="6.5" fill="#ffc93c" filter="url(#brilha)"/></g>
+          <g stroke="none"><circle cx="125" cy="160" r="4.2" fill="#ffb300"/><circle cx="160" cy="158" r="4.2" fill="#ffb300"/>
+          <circle cx="125" cy="160" r="1.9" fill="#000"/><circle cx="160" cy="158" r="1.9" fill="#000"/>
+          <circle cx="126.6" cy="158.4" r="1.1" fill="#fff"/><circle cx="161.6" cy="156.4" r="1.1" fill="#fff"/></g>
+          <path d="M107 153 L136 156 M176 148 L148 155" stroke-width="4.5"/>
+        </g>
+        <g class="olhos-fechados"><path d="M109 161 Q122 151 135 159 M149 157 Q162 147 174 153" fill="none" stroke-width="4.5"/></g>
         <!-- nariz -->
-        <path d="M151 162 L145 184 L154 186" fill="none" stroke="#7a3e1c" stroke-width="2.5"/>
-        <!-- boca: sorriso -->
-        <g class="boca1"><path d="M126 192 Q150 200 178 186 L174 196 Q152 210 130 198Z" fill="#fff"/><path d="M138 196 L139 203 M148 198 L148 206 M158 197 L158 205 M167 194 L166 201" stroke-width="1.6"/></g>
-        <!-- boca: grito -->
-        <g class="boca2"><path d="M124 188 Q150 194 178 184 L170 208 Q150 222 132 208Z" fill="#3a0805"/><path d="M127 190 Q150 196 176 186 L174 192 Q150 200 129 195Z" fill="#fff" stroke-width="1.6"/><path d="M140 212 Q150 206 162 211" fill="#d7261e" stroke="none"/></g>
-        <path d="M146 210 L154 210" stroke="#7a3e1c" stroke-width="2"/>
+        <path d="M144 160 L137 182 L147 185" fill="none" stroke="#7a3e1c" stroke-width="2.5"/>
+        <path d="M144 162 L137 182 L143 181Z" fill="#c07a48" stroke="none"/>
+        <!-- bocas -->
+        <g class="boca-sorriso"><path d="M122 194 Q142 200 166 185 L162 195 Q143 207 126 199Z" fill="#fff"/><path d="M134 198 L135 204 M144 199 L144 206 M154 196 L154 203" stroke-width="1.6"/></g>
+        <g class="boca-grito"><path d="M118 188 Q142 192 168 183 L160 212 Q142 224 128 210Z" fill="#3a0805"/><path d="M121 190 Q142 195 166 186 L164 192 Q142 200 123 195Z" fill="#fff" stroke-width="1.6"/><path d="M134 214 Q144 206 156 212" fill="#d7261e" stroke="none"/></g>
+        <g class="boca-bravo"><path d="M124 190 L164 186 L162 200 L126 203Z" fill="#fff"/><path d="M125 196 L163 193 M134 189 L135 202 M144 188 L145 202 M154 187 L154 201" stroke-width="1.6"/></g>
+        <g class="boca-orgulho"><path d="M116 188 Q142 198 170 184 L164 198 Q142 214 122 200Z" fill="#fff"/><path d="M118 192 Q142 202 168 188" fill="none" stroke-width="1.6"/></g>
         <!-- cabelo -->
         <g class="cabelo">
-          <path d="M100 152 L86 118 L62 106 L92 98 L70 58 L110 82 L102 28 L134 70 L148 6 L162 64 L194 18 L188 74 L232 46 L206 96 L242 102 L208 118 L198 150 L192 126 L178 122 L170 138 L160 120 L148 140 L140 120 L124 136 L118 122 L108 132Z" fill="url(#fogo)"/>
-          <path d="M148 10 L153 62 L144 64Z M192 24 L182 72 L176 68Z M104 34 L124 76 L116 80Z M74 62 L102 86 L96 90Z M228 50 L198 90 L194 84Z M66 106 L92 102 L90 108Z M238 102 L208 112 L206 106Z" fill="#ffe17a" stroke="none" opacity=".85"/>
-          <path d="M140 118 L162 118 L155 146 L150 134Z" fill="url(#fogo)"/>
+          <path d="M92 160 L78 128 L50 118 L84 102 L58 62 L102 84 L94 30 L126 72 L140 4 L158 68 L194 18 L186 80 L232 52 L204 104 L244 112 L200 124 L192 160 L186 128 L172 118 L164 134 L152 116 L140 136 L132 116 L118 132 L112 118 L102 130Z" fill="url(#fogo)"/>
+          <path d="M92 160 L78 128 L50 118 L84 102 L98 112 L100 132Z M58 62 L102 84 L96 92Z M94 30 L126 72 L116 76Z" fill="#a3140c" stroke="none"/>
+          <path d="M140 10 L148 66 L140 66Z M190 26 L180 76 L174 72Z M100 38 L120 76 L112 80Z M228 58 L196 96 L192 90Z M238 112 L206 116 L206 110Z" fill="#ffe17a" stroke="none" opacity=".9"/>
+          <path d="M128 116 L134 152 L140 122Z M152 116 L160 146 L164 120Z" fill="url(#fogo)"/>
         </g>
-        <!-- braços cruzados -->
-        <path d="M20 304 L118 294 L124 328 L24 340Z" fill="url(#couro)"/>
-        <path d="M114 294 L212 286 L216 316 L120 326Z" fill="#eaa877"/>
-                <path d="M208 278 L240 282 L244 314 L214 320Z" fill="#eaa877"/>
-        <path d="M216 290 L240 292 M216 301 L242 303" stroke-width="2"/>
-        <path d="M280 306 L184 300 L180 334 L276 342Z" fill="url(#couro)"/>
-        <path d="M186 300 L92 304 L94 336 L182 334Z" fill="#eaa877"/>
-                <path d="M110 318 Q140 312 176 316" fill="none" stroke="#b8703f" stroke-width="2.5"/>
-        <path d="M96 298 L62 302 L60 336 L94 338Z" fill="#eaa877"/>
-        <path d="M64 312 L92 310 M64 323 L92 322" stroke-width="2"/>
-                </g>
+        <!-- braço erguido com punho em chamas -->
+        <path d="M200 232 L246 228 L278 196 L258 176 L220 214Z" fill="url(#couro)"/>
+        <path d="M258 176 L278 196 L258 150 L236 148Z" fill="#eeb07e"/>
+        <path d="M262 186 L246 152 L236 148 L258 176Z" fill="#c07a48" stroke="none"/>
+        <path d="M244 166 L270 172 M240 158 L264 162" stroke="#fff" stroke-width="4"/>
+        <g class="punho"><g transform="translate(247 140) scale(1.4) translate(-247 -140)">
+          <path d="M228 150 Q214 110 238 88 Q236 108 248 104 Q246 84 262 74 Q260 96 274 100 Q284 120 268 150Z" fill="url(#fogo)" stroke="none" opacity=".9"/>
+          <path d="M226 118 L260 114 L268 148 L232 154Z" fill="#eeb07e"/>
+          <path d="M232 154 L268 148 L266 140 L232 146Z" fill="#c07a48" stroke="none"/>
+          <path d="M234 118 L236 130 M244 117 L246 129 M254 116 L256 128 M228 130 L262 126" stroke-width="2.2"/>
+          <path d="M226 128 L214 132 L218 146 L232 144" fill="#eeb07e"/>
+          <path d="M230 118 Q232 104 240 100 Q240 110 246 110 Q246 98 254 92 Q254 106 262 110 Q264 102 270 100 Q268 112 262 118Z" fill="#ffd84a" stroke="none" opacity=".85"/>
+        </g></g>
+        </g>
       </svg>
       </button>
     </div>
@@ -568,11 +590,17 @@ const somTudo=()=>{tom([392,523,659,784,1047,1319],.11,'sawtooth',.05);setTimeou
 const somDesfaz=()=>tom([330,247],.1,'triangle');
 const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
+/* ---------- RETRATO ----------
+   Para usar uma imagem no lugar do desenho: cole aqui um data:image/... (PNG/JPG/WebP com fundo transparente de preferência). */
+const RETRATO='';
+if(RETRATO){const m=$('#mentor');const s=m.querySelector('svg');const i=new Image();i.src=RETRATO;i.alt='';i.style.cssText='height:100%;width:auto;display:block;filter:drop-shadow(0 0 18px #ff5a1f88)';m.style.aspectRatio='auto';s.replaceWith(i)}
+
 /* ---------- BALÃO ---------- */
 let tw=null;
 function diz(txt,grita){
   const b=$('#balao');clearInterval(tw);b.textContent='';let i=0;
-  if(grita){b.classList.remove('grita');void b.offsetWidth;b.classList.add('grita');const m=$('#mentor');m.classList.remove('grita');void m.offsetWidth;m.classList.add('grita')}
+  const m=$('#mentor');clearTimeout(diz.t);m.classList.remove('grita','orgulho','bravo');
+  if(grita){b.classList.remove('grita');void b.offsetWidth;b.classList.add('grita');void m.offsetWidth;m.classList.add(typeof grita==='string'?grita:'grita');diz.t=setTimeout(()=>m.classList.remove('grita','bravo'),Math.max(1800,txt.length*40))}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.textContent=txt;return}
   tw=setInterval(()=>{b.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(tw)},18);
 }
@@ -653,7 +681,7 @@ $('#tasks').addEventListener('click',e=>{
   if(f.includes(id)){
     f=f.filter(v=>v!==id);b.classList.remove('ok');
     salva('dias',hojeK,{done:f,t:Date.now()});
-    somDesfaz();vibra(20);diz(pick(L.desfaz));atualiza();return;
+    somDesfaz();vibra(20);diz(pick(L.desfaz),'bravo');atualiza();return;
   }
   f.push(id);b.classList.add('ok');
   b.style.setProperty('--x',(x-r.left)+'px');b.style.setProperty('--y',(y-r.top)+'px');
@@ -675,7 +703,7 @@ $('#tasks').addEventListener('click',e=>{
 function vitoria(){
   const t=pick(L.tudo);$('#vitTxt').textContent=t;
   $('#vitoria').classList.add('on');document.body.classList.remove('treme');void document.body.offsetWidth;document.body.classList.add('treme');
-  chuva();diz(t,true);
+  chuva();diz(t,'orgulho');
   clearTimeout(vitoria.t);vitoria.t=setTimeout(()=>$('#vitoria').classList.remove('on'),5000);
 }
 $('#vitoria').addEventListener('click',()=>$('#vitoria').classList.remove('on'));
@@ -789,10 +817,10 @@ function abertura(){
   const hoje=new Date(),lista=tarefas(hoje),f=feitos(hojeK);
   const ontem=kd(addD(hoje,-1)),temHist=Object.keys(S.dias).some(k=>k<hojeK);
   const sq=sequencia();
-  if(lista.every(id=>f.includes(id)))return diz('Hoje já tá conquistado. Descansa, mas não amolece. Amanhã tem mais.');
-  if(hoje.getHours()>=21&&f.length<lista.length)return diz(pick(L.noite),true);
+  if(lista.every(id=>f.includes(id)))return diz('Hoje já tá conquistado. Descansa, mas não amolece. Amanhã tem mais.','orgulho');
+  if(hoje.getHours()>=21&&f.length<lista.length)return diz(pick(L.noite),'bravo');
   if(sq>=3&&Math.random()<.5)return diz(L.seq(sq),true);
-  if(temHist&&!completo(ontem)&&sq===0&&Math.random()<.6)return diz(L.caiu,true);
+  if(temHist&&!completo(ontem)&&sq===0&&Math.random()<.6)return diz(L.caiu,'bravo');
   diz(Math.random()<.5?PLAN[idx(hoje)].f:pick(L.abre),true);
 }
 const hojeISO=kd(new Date());$('#kgData').value=hojeISO;$('#cData').value=hojeISO;
