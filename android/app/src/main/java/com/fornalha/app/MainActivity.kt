@@ -262,7 +262,7 @@ class MainActivity : ComponentActivity() {
     /** Testa várias formas de leitura para descobrir por que os dados não aparecem. */
     private suspend fun diagnostico(): String = withContext(Dispatchers.IO) {
         val o = JSONObject()
-        fun tenta(nome: String, f: suspend () -> Any?) = try { o.put(nome, f()) } catch (e: Throwable) { o.put(nome, "ERRO " + e.javaClass.simpleName + ": " + e.message) }
+        suspend fun tenta(nome: String, f: suspend () -> Any?) = try { o.put(nome, f()) } catch (e: Throwable) { o.put(nome, "ERRO " + e.javaClass.simpleName + ": " + e.message) }
         o.put("android", Build.VERSION.SDK_INT)
         o.put("aparelho", Build.MANUFACTURER + " " + Build.MODEL)
         o.put("hcStatus", HealthConnectClient.getSdkStatus(this@MainActivity))
