@@ -15,20 +15,25 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActiveCaloriesBurnedRecord
+import androidx.health.connect.client.records.Record
 import androidx.health.connect.client.records.SleepSessionRecord
 import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewAssetLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.reflect.KClass
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -200,9 +205,69 @@ class MainActivity : ComponentActivity() {
         out.toString()
     }
 
+    private suspend fun <T : Record> lerTodos(hc: HealthConnectClient, tipo: KClass<T>, filtro: TimeRangeFilter): List<T> {
+        val todos = mutableListOf<T>()
+        var token: String? = null
+        do {
+            val resp = hc.readRecords(ReadRecordsRequest(recordType = tipo, timeRangeFilter = filtro, pageSize = 1000, pageToken = token))
+            todos.addAll(resp.records)
+            token = resp.pageToken
+        } while (!token.isNullOrEmpty() && todos.size < 50000)
+        return todos
+    }
+
+    /** Registros brutos (sem agregação do Health Connect). A soma por dia é feita na página. */
+    private suspend fun registros(tipo: String, ini: Instant, fim: Instant): String = withContext(Dispatchers.IO) {
+        val out = JSONObject()
+        try {
+            if (HealthConnectClient.getSdkStatus(this@MainActivity) != HealthConnectClient.SDK_AVAILABLE) {
+                out.put("erro", "indisponivel"); return@withContext out.toString()
+            }
+            val hc = HealthConnectClient.getOrCreate(this@MainActivity)
+            if (!hc.permissionController.getGrantedPermissions().containsAll(perms)) {
+                out.put("erro", "permissao"); return@withContext out.toString()
+            }
+            val filtro = TimeRangeFilter.between(ini, fim)
+            val arr = JSONArray()
+            fun base(i: Instant, f: Instant, o: String) =
+                JSONObject().put("i", i.toEpochMilli()).put("f", f.toEpochMilli()).put("o", o)
+            when (tipo) {
+                "passos" -> lerTodos(hc, StepsRecord::class, filtro).forEach {
+                    arr.put(base(it.startTime, it.endTime, it.metadata.dataOrigin.packageName).put("v", it.count))
+                }
+                "sono" -> lerTodos(hc, SleepSessionRecord::class, filtro).forEach { s ->
+                    val est = JSONArray()
+                    s.stages.forEach { st ->
+                        est.put(JSONObject().put("i", st.startTime.toEpochMilli()).put("f", st.endTime.toEpochMilli()).put("t", st.stage))
+                    }
+                    arr.put(base(s.startTime, s.endTime, s.metadata.dataOrigin.packageName).put("e", est))
+                }
+                "kcal" -> lerTodos(hc, TotalCaloriesBurnedRecord::class, filtro).forEach {
+                    arr.put(base(it.startTime, it.endTime, it.metadata.dataOrigin.packageName).put("v", it.energy.inKilocalories))
+                }
+                "kcalAtiva" -> lerTodos(hc, ActiveCaloriesBurnedRecord::class, filtro).forEach {
+                    arr.put(base(it.startTime, it.endTime, it.metadata.dataOrigin.packageName).put("v", it.energy.inKilocalories))
+                }
+                else -> out.put("erro", "tipo")
+            }
+            out.put("r", arr)
+        } catch (e: Exception) {
+            out.put("erro", e.message ?: e.javaClass.simpleName)
+        }
+        out.toString()
+    }
+
     inner class Ponte {
         @JavascriptInterface
-        fun versao(): String = "1"
+        fun lerRegistros(id: String, tipo: String, ini: Double, fim: Double) {
+            lifecycleScope.launch {
+                val r = registros(tipo, Instant.ofEpochMilli(ini.toLong()), Instant.ofEpochMilli(fim.toLong()))
+                js("window.__registros&&window.__registros(${JSONObject.quote(id)},${JSONObject.quote(r)})")
+            }
+        }
+
+        @JavascriptInterface
+        fun versao(): String = "2"
 
         @JavascriptInterface
         fun saudeStatus(): Int = HealthConnectClient.getSdkStatus(this@MainActivity)
