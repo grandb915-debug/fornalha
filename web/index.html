@@ -308,7 +308,8 @@ nav a.on{color:var(--gold);background:var(--bg3)}
     <div class="card" id="fit" hidden>
       <h3>Galaxy Fit 3</h3>
       <p id="fitSt">Verificando o Health Connect…</p>
-      <button class="btn" id="fitBtn" type="button">Sincronizar agora</button>
+      <div class="form"><button class="btn" id="fitBtn" type="button">Sincronizar agora</button><button class="btn" id="fitDiag" type="button" hidden>Diagnóstico</button></div>
+      <pre id="fitDiagTxt" hidden style="white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px"></pre>
       <p class="nota">O caminho dos dados é: Galaxy Fit 3 → app Galaxy Wearable → Samsung Health → Health Connect → Fornalha. Se nada chega, confira: 1) no Galaxy Wearable, a pulseira aparece como conectada; 2) no Samsung Health, os passos de hoje aparecem; 3) no Samsung Health, em Configurações &gt; Health Connect, a permissão de gravar passos, sono e calorias está ligada; 4) no app Health Connect, em Dados e acesso &gt; Passos, o Samsung Health aparece como fonte.</p>
     </div>
     <div class="card">
@@ -805,6 +806,7 @@ function aplicaSaude(r){
 };
 window.__permissao=ok=>{if(ok)fitSync(true);else $('#fitSt').textContent='Acesso negado. Toque em "Permitir acesso" para tentar de novo.'};
 $('#fitBtn').addEventListener('click',()=>{if(!N)return;try{if(fitAcao==='perm')N.pedirPermissao();else if(fitAcao==='instalar')N.abrirHealthConnect();else fitSync(true)}catch(e){}});
+if(N&&N.diagnostico){$('#fitDiag').hidden=false;$('#fitDiag').addEventListener('click',async()=>{const t=$('#fitDiagTxt');t.hidden=false;t.textContent='Testando…';const id='d'+(++seqReq);const r=await new Promise(ok=>{espera[id]=ok;try{N.diagnostico(id)}catch(e){delete espera[id];ok({erro:String(e)})}});t.textContent=JSON.stringify(r,null,1)})}
 if(N){$('#fit').hidden=false;$('#fitWeb').hidden=true;setTimeout(()=>fitSync(false),600)}
 
 /* ---------- BACKUP ---------- */
