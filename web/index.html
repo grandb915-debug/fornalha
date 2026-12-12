@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#120605">
+<title>Fornalha</title>
+<meta name="claude:search" content="Aplicativo pessoal de disciplina diária guiado por um mentor virtual original, o Comandante Fornalha, que cobra e motiva com falas confiantes. A pessoa marca tarefas do dia num ciclo de 14 dias, acompanha sequência, nível e chama de progresso, registra peso com gráfico e anota sono, passos e calorias. Visual escuro com fogo, brasas e animações de conquista, no estilo de um app de hábitos gamificado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120605;--bg2:#1e0b08;--bg3:#2b100b;--ink:#fff3e6;--mut:#c9a594;--fire:#ff5a1f;--gold:#ffc93c;--red:#d7261e;--line:#3d1810}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) calc(84px + env(safe-area-inset-bottom)) env(safe-area-inset-left);min-height:100vh;background-image:radial-gradient(120% 60% at 50% -10%,#4a1208 0%,transparent 60%)}
+h1,h2,h3,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+
+/* HERO */
+.hero{position:relative;padding-top:6px}
+.palco{position:relative;height:clamp(270px,48vh,430px);margin:0 -16px;overflow:hidden;border-bottom:4px solid #000;background:radial-gradient(circle at 50% 42%,#ff7a2a 0%,#b3160f 32%,#3a0805 62%,#120605 80%)}
+.raios{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(#00000038 0 6deg,transparent 6deg 15deg);animation:gira 60s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.palco::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 86%,#120605 100%);pointer-events:none}
+#mentor{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:100%;aspect-ratio:300/340;cursor:pointer;background:none;border:0;padding:0;z-index:1}
+#mentor svg{width:100%;height:100%;display:block;overflow:visible}
+#mentor.grita svg{animation:grita .5s}
+@keyframes grita{0%,100%{transform:none}15%{transform:translate(-4px,2px) scale(1.03)}30%{transform:translate(4px,-3px) scale(1.05)}50%{transform:translate(-3px,1px) scale(1.04)}75%{transform:translate(2px,0) scale(1.02)}}
+.boca2{display:none}#mentor.grita .boca1{display:none}#mentor.grita .boca2{display:inline}
+.cabelo{transform-origin:150px 130px;animation:chama 1s ease-in-out infinite alternate}
+@keyframes chama{0%{transform:scaleY(1) skewX(0)}50%{transform:scaleY(1.04) skewX(-1.5deg)}100%{transform:scaleY(.98) skewX(1.5deg)}}
+.aura{transform-origin:150px 330px;animation:aura 1.4s ease-in-out infinite alternate}
+@keyframes aura{to{transform:scale(1.05,1.1);opacity:.75}}
+.olho{animation:brilho 1.8s ease-in-out infinite alternate}
+@keyframes brilho{to{opacity:.35}}
+.tag{position:absolute;left:12px;top:14px;z-index:2;font-family:Anton,sans-serif;font-size:clamp(20px,6vw,30px);line-height:.95;color:#fff;text-shadow:3px 3px 0 #000;transform:rotate(-4deg);transform-origin:left}
+.tag span{display:block;font-size:.55em;color:var(--gold);letter-spacing:1px}
+.topo{position:absolute;right:0;top:14px;z-index:3;display:flex;gap:6px}
+.balao{position:relative;z-index:2;margin:-12px 4px 0;background:#fff;color:#120605;border:4px solid #000;border-radius:6px;padding:12px 16px;font-weight:800;font-size:18px;line-height:1.3;min-height:72px;box-shadow:6px 6px 0 var(--fire);transform:rotate(-1deg)}
+.balao::before{content:"";position:absolute;left:50%;top:-22px;border:12px solid transparent;border-bottom:14px solid #000;border-top:0;transform:translateX(-50%) skewX(-20deg)}
+.balao::after{content:"";position:absolute;left:50%;top:-14px;border:8px solid transparent;border-bottom:11px solid #fff;border-top:0;transform:translateX(-45%) skewX(-20deg)}
+.balao.grita{animation:pop .35s}
+@keyframes pop{0%{transform:scale(.9) rotate(-3deg)}60%{transform:scale(1.04) rotate(0)}100%{transform:rotate(-1deg)}}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin:18px 0 8px;padding:14px;background:var(--bg2);border:1px solid var(--line);border-radius:18px}
+.meter{position:relative;width:104px;height:104px}
+.meter svg{width:100%;height:100%}
+.ring{transition:stroke-dashoffset .6s cubic-bezier(.2,1.4,.4,1)}
+.flama{transform-origin:52px 80px;transform:scale(calc(.45 + var(--p,0)*.6));transition:transform .6s cubic-bezier(.2,1.6,.4,1);animation:tremula .5s ease-in-out infinite alternate}
+@keyframes tremula{to{filter:brightness(1.25)}}
+.meter b{position:absolute;inset:auto 0 2px;text-align:center;font-family:Anton;font-size:15px;text-shadow:0 1px 4px #000}
+.info h2{font-size:30px}
+.info .sub{color:var(--mut);font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--bg3);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-weight:700;font-size:14px}
+.chip svg{width:16px;height:16px}.chip.seq{font-size:17px;padding:4px 12px;border-color:var(--fire);color:var(--gold)}.chip.seq svg{width:20px;height:20px}
+.xpbar{height:8px;background:var(--bg3);border-radius:9px;overflow:hidden;margin-top:8px}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--fire),var(--gold));transition:width .8s}
+.xptxt{font-size:13px;color:var(--mut);margin-top:3px}
+
+/* TASKS */
+.secao{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.secao h3{font-size:22px}
+.secao span{color:var(--mut);font-size:14px}
+.tasks{display:grid;gap:10px}
+.task{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-height:68px;transition:background .25s,border-color .25s,transform .12s;overflow:hidden}
+.task:active{transform:scale(.97)}
+.task .ic{width:44px;height:44px;border-radius:12px;background:var(--bg3);display:grid;place-items:center;color:var(--fire)}
+.task .ic svg{width:24px;height:24px}
+.task b{display:block;font-size:17px;line-height:1.2}
+.task small{display:block;color:var(--mut);font-size:14px;line-height:1.3;margin-top:2px}
+.task .xp{font-family:Anton;color:var(--gold);font-size:15px}
+.task.ok{background:linear-gradient(100deg,#5a1407,#8a2a0a);border-color:var(--fire);box-shadow:0 0 20px #ff5a1f44}
+.task.ok b{text-decoration:line-through;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+.task.ok small{color:#ffcfb0}
+.task.ok .ic{background:var(--gold);color:#3a0a02}
+.task.ok .xp{color:#fff}
+.task.flash::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),#ffc93ccc,transparent 60%);animation:flash .6s forwards;pointer-events:none}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+.task.ok.flash{animation:bate .45s}
+@keyframes bate{30%{transform:scale(1.04)}60%{transform:scale(.99)}}
+
+/* XP float */
+.float{position:fixed;font-family:Anton;font-size:26px;color:var(--gold);text-shadow:0 0 10px var(--fire),0 2px 0 #000;pointer-events:none;z-index:60;animation:sobe 1s ease-out forwards}
+@keyframes sobe{from{opacity:1;transform:translate(-50%,0) scale(.6)}30%{transform:translate(-50%,-30px) scale(1.25)}to{opacity:0;transform:translate(-50%,-90px) scale(1)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* VITORIA */
+#vitoria{position:fixed;inset:0;z-index:70;display:none;place-items:center;text-align:center;background:radial-gradient(circle,#ff5a1f55,#120605ee 70%);padding:24px}
+#vitoria.on{display:grid;animation:aparece .3s}
+#vitoria h1{font-size:clamp(52px,16vw,96px);color:var(--gold);text-shadow:0 0 30px var(--fire),4px 4px 0 var(--red);animation:carimbo .6s cubic-bezier(.2,1.8,.4,1)}
+#vitoria p{font-size:19px;font-weight:700;max-width:420px;margin:14px auto 0}
+#vitoria small{display:block;margin-top:22px;color:var(--mut)}
+@keyframes carimbo{from{transform:scale(3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes aparece{from{opacity:0}}
+body.treme{animation:treme .5s}
+@keyframes treme{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+
+/* CARDS / FORMS */
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+.card h3{font-size:20px;margin-bottom:8px}
+.card p{margin:6px 0;color:#f0dccd}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--mut)}
+input{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px;width:100%}
+input:focus{border-color:var(--fire);outline:none}
+.btn{background:linear-gradient(180deg,var(--fire),var(--red));border:0;border-radius:12px;min-height:46px;padding:0 18px;font-family:Anton;font-size:18px;letter-spacing:.5px;color:#fff;box-shadow:0 4px 0 #6b0e08}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6b0e08}
+.big{font-family:Anton;font-size:40px;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.kpi b{white-space:nowrap}
+.kpi{background:var(--bg3);border-radius:14px;padding:10px}
+.kpi span{display:block;color:var(--mut);font-size:13px;font-weight:700}
+.kpi b{font-family:Anton;font-size:24px;font-weight:400}
+.down{color:#7ee08a}.up{color:#ff8a6a}
+#grafico{width:100%;height:200px;display:block;margin-top:10px}
+.lista{list-style:none;margin:8px 0 0;padding:0}
+.lista li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.lista button{background:none;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 10px;color:var(--mut);font-size:14px}
+.lista button.conf{border-color:var(--red);color:#fff;background:var(--red)}
+.barras{display:grid;gap:6px;margin-top:8px}
+.barra{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.barra div{height:14px;background:var(--bg3);border-radius:8px;overflow:hidden}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--fire))}
+.barra em{font-style:normal;text-align:right;color:var(--mut)}
+.nota{font-size:13px;color:var(--mut);margin-top:8px}
+
+/* CICLO */
+.ciclo{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dia{background:var(--bg2);border:2px solid var(--line);border-radius:14px;padding:10px;font-size:13px}
+.dia h4{margin:0;font-family:Anton;font-weight:400;font-size:17px}
+.dia .n{color:var(--gold);font-family:Anton;font-size:13px}
+.dia ul{margin:6px 0 0;padding-left:16px;color:var(--mut)}
+.dia.hoje{border-color:var(--fire);box-shadow:0 0 18px #ff5a1f55}
+.dia .pct{height:6px;background:var(--bg3);border-radius:6px;margin-top:8px;overflow:hidden}
+.dia .pct i{display:block;height:100%;background:var(--fire)}
+
+/* NAV */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#0d0403ee;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav a{display:grid;place-items:center;gap:2px;color:var(--mut);text-decoration:none;font-weight:700;font-size:13px;min-height:52px;border-radius:12px}
+nav a svg{width:22px;height:22px}
+nav a.on{color:var(--gold);background:var(--bg3)}
+.aba{display:none}.aba.on{display:block;animation:aparece .25s}
+.mini{background:var(--bg2);border:1px solid var(--line);border-radius:99px;min-height:36px;padding:0 12px;font-size:13px;font-weight:700;color:var(--mut)}
+@media(max-width:380px){.balao{font-size:16px}.meter{width:88px;height:88px}.info h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="palco">
+      <div class="raios"></div>
+      <div class="tag"><span>COMANDANTE</span>FORNALHA</div>
+      <div class="topo"><button class="mini" id="som" type="button">Som: ligado</button></div>
+      <button id="mentor" type="button" aria-label="Falar com o Comandante Fornalha">
+      <svg viewBox="0 0 300 340" aria-hidden="true">
+        <defs>
+          <linearGradient id="fogo" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#d7261e"/><stop offset=".45" stop-color="#ff5a1f"/><stop offset="1" stop-color="#ffd84a"/></linearGradient>
+          <linearGradient id="couro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2024"/><stop offset="1" stop-color="#0c0809"/></linearGradient>
+          <filter id="brilha" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="3"/></filter>
+        </defs>
+        <g stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <!-- aura -->
+        <path class="aura" d="M10 340 Q0 250 40 214 Q30 170 60 150 Q50 110 78 92 Q74 50 110 36 Q124 2 150 -6 Q176 2 190 36 Q226 50 222 92 Q250 110 240 150 Q270 170 260 214 Q300 250 290 340Z" fill="url(#fogo)" stroke="none" opacity=".55"/>
+        <!-- ombros / jaqueta -->
+        <path d="M14 342 L24 266 Q36 238 92 226 L128 218 L150 252 L172 218 L208 226 Q264 238 276 266 L286 342Z" fill="url(#couro)"/>
+        <path d="M128 218 L150 252 L172 218 L170 300 L130 300Z" fill="#7a120d"/>
+        <path d="M150 262 q-7 8 -3 15 q-7 -2 -7 5 q0 8 10 8 q10 0 10 -8 q0 -7 -7 -5 q4 -7 -3 -15Z" fill="#ffc93c" stroke-width="2"/>
+        <!-- dragonas -->
+        <path d="M26 258 L84 234 L92 252 L34 278Z" fill="#ffc93c"/>
+        <path d="M274 258 L216 234 L208 252 L266 278Z" fill="#ffc93c"/>
+        <path d="M40 276 l-4 14 M52 271 l-3 14 M64 266 l-2 14 M76 261 l-1 14 M260 276 l4 14 M248 271 l3 14 M236 266 l2 14 M224 261 l1 14" stroke="#ffc93c" stroke-width="3"/>
+        <!-- pescoço -->
+        <path d="M128 192 L172 192 L176 236 L150 252 L124 236Z" fill="#d9925f"/>
+        <path d="M150 214 L172 200 L176 236 L150 252Z" fill="#b8703f" stroke="none"/>
+        <!-- gola alta -->
+        <path d="M92 232 L114 186 L136 222 L124 262Z" fill="#1d1517"/><path d="M102 230 L115 198 L128 224 L120 248Z" fill="#c4170f" stroke-width="2"/>
+        <path d="M208 232 L186 186 L164 222 L176 262Z" fill="#1d1517"/><path d="M198 230 L185 198 L172 224 L180 248Z" fill="#c4170f" stroke-width="2"/>
+        <!-- orelhas -->
+        <path d="M108 148 L98 146 L100 172 L112 178Z M192 148 L202 146 L200 172 L188 178Z" fill="#d9925f"/>
+        <circle cx="101" cy="178" r="4" fill="none" stroke="#ffc93c" stroke-width="2.5"/>
+        <!-- rosto -->
+        <path d="M108 116 L192 116 L196 150 L188 178 L174 202 L150 214 L126 202 L112 178 L104 150Z" fill="#eaa877"/>
+        <path d="M150 214 L174 202 L188 178 L196 150 L192 132 L180 170 L162 200Z" fill="#c9824f" stroke="none"/>
+        <path d="M108 118 L192 118 L190 134 L110 134Z" fill="#c9824f" stroke="none" opacity=".7"/>
+        <!-- sobrancelhas -->
+        <path d="M112 142 L144 150 L142 158 L114 152Z" fill="#1a0705"/>
+        <path d="M188 142 L156 150 L158 158 L186 152Z" fill="#1a0705"/>
+        <!-- olhos -->
+        <path d="M118 158 L142 161 L138 168 L123 167Z" fill="#fff6e0" stroke-width="2.5"/>
+        <path d="M182 158 L158 161 L162 168 L177 167Z" fill="#fff6e0" stroke-width="2.5"/>
+        <g class="olho" stroke="none"><circle cx="133" cy="163.5" r="6" fill="#ffc93c" filter="url(#brilha)"/><circle cx="167" cy="163.5" r="6" fill="#ffc93c" filter="url(#brilha)"/></g>
+        <circle cx="133" cy="163.5" r="3.6" fill="#ffb300" stroke="none"/><circle cx="167" cy="163.5" r="3.6" fill="#ffb300" stroke="none"/>
+        <circle cx="133" cy="163.5" r="1.6" fill="#000" stroke="none"/><circle cx="167" cy="163.5" r="1.6" fill="#000" stroke="none"/>
+        <path d="M116 157 L143 160 M184 157 L157 160" stroke-width="4"/>
+        <!-- cicatriz -->
+        <path d="M126 136 L136 182" stroke="#8e2f20" stroke-width="3.5" fill="none"/>
+        <path d="M124 160 L132 157 M128 172 L136 169" stroke="#8e2f20" stroke-width="2.5"/>
+        <!-- nariz -->
+        <path d="M151 162 L145 184 L154 186" fill="none" stroke="#7a3e1c" stroke-width="2.5"/>
+        <!-- boca: sorriso -->
+        <g class="boca1"><path d="M126 192 Q150 200 178 186 L174 196 Q152 210 130 198Z" fill="#fff"/><path d="M138 196 L139 203 M148 198 L148 206 M158 197 L158 205 M167 194 L166 201" stroke-width="1.6"/></g>
+        <!-- boca: grito -->
+        <g class="boca2"><path d="M124 188 Q150 194 178 184 L170 208 Q150 222 132 208Z" fill="#3a0805"/><path d="M127 190 Q150 196 176 186 L174 192 Q150 200 129 195Z" fill="#fff" stroke-width="1.6"/><path d="M140 212 Q150 206 162 211" fill="#d7261e" stroke="none"/></g>
+        <path d="M146 210 L154 210" stroke="#7a3e1c" stroke-width="2"/>
+        <!-- cabelo -->
+        <g class="cabelo">
+          <path d="M100 152 L86 118 L62 106 L92 98 L70 58 L110 82 L102 28 L134 70 L148 6 L162 64 L194 18 L188 74 L232 46 L206 96 L242 102 L208 118 L198 150 L192 126 L178 122 L170 138 L160 120 L148 140 L140 120 L124 136 L118 122 L108 132Z" fill="url(#fogo)"/>
+          <path d="M148 10 L153 62 L144 64Z M192 24 L182 72 L176 68Z M104 34 L124 76 L116 80Z M74 62 L102 86 L96 90Z M228 50 L198 90 L194 84Z M66 106 L92 102 L90 108Z M238 102 L208 112 L206 106Z" fill="#ffe17a" stroke="none" opacity=".85"/>
+          <path d="M140 118 L162 118 L155 146 L150 134Z" fill="url(#fogo)"/>
+        </g>
+        <!-- braços cruzados -->
+        <path d="M20 304 L118 294 L124 328 L24 340Z" fill="url(#couro)"/>
+        <path d="M114 294 L212 286 L216 316 L120 326Z" fill="#eaa877"/>
+                <path d="M208 278 L240 282 L244 314 L214 320Z" fill="#eaa877"/>
+        <path d="M216 290 L240 292 M216 301 L242 303" stroke-width="2"/>
+        <path d="M280 306 L184 300 L180 334 L276 342Z" fill="url(#couro)"/>
+        <path d="M186 300 L92 304 L94 336 L182 334Z" fill="#eaa877"/>
+                <path d="M110 318 Q140 312 176 316" fill="none" stroke="#b8703f" stroke-width="2.5"/>
+        <path d="M96 298 L62 302 L60 336 L94 338Z" fill="#eaa877"/>
+        <path d="M64 312 L92 310 M64 323 L92 322" stroke-width="2"/>
+                </g>
+      </svg>
+      </button>
+    </div>
+    <div class="balao" id="balao" aria-live="polite">…</div>
+  </header>
+
+  <section class="stats">
+    <div class="meter">
+      <svg viewBox="0 0 104 104" aria-hidden="true">
+        <circle cx="52" cy="52" r="46" fill="none" stroke="#2b100b" stroke-width="8"/>
+        <circle class="ring" id="ring" cx="52" cy="52" r="46" fill="none" stroke="url(#fogo)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 52 52)" stroke-dasharray="289" stroke-dashoffset="289"/>
+        <g class="flama" id="flama"><path d="M52 18 C60 34 74 40 72 60 C71 74 62 82 52 82 C42 82 33 74 32 62 C31 50 40 46 42 36 C47 44 50 46 52 46 C50 36 48 28 52 18Z" fill="url(#fogo)"/><path d="M52 50 C56 58 62 62 61 70 C60 77 56 80 52 80 C48 80 44 77 43 71 C43 64 49 62 52 50Z" fill="#ffe7a3"/></g>
+      </svg>
+      <b id="conta">0/0</b>
+    </div>
+    <div class="info">
+      <div class="sub" id="dataTxt"></div>
+      <h2 id="diaTitulo">Dia 1</h2>
+      <div class="chips">
+        <span class="chip seq" title="Sequência de dias completos"><svg viewBox="0 0 24 24"><path d="M12 2c2 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 2 3 2 4 2-1-2-1-4 0-6z" fill="#ff5a1f"/></svg><span id="seq">0</span>&nbsp;dias seguidos</span>
+        <span class="chip" id="rank">Faísca</span>
+      </div>
+      <div class="xpbar"><i id="xpbar"></i></div>
+      <div class="xptxt" id="xptxt"></div>
+    </div>
+  </section>
+
+  <!-- HOJE -->
+  <section class="aba" id="aba-hoje">
+    <div class="secao"><h3>Missões de hoje</h3><span id="faltam"></span></div>
+    <div class="tasks" id="tasks"></div>
+    <p class="nota">Toque numa missão para marcar como feita. Toque de novo para desmarcar.</p>
+  </section>
+
+  <!-- PESO -->
+  <section class="aba" id="aba-peso">
+    <div class="secao"><h3>Peso</h3><span id="pesoSync"></span></div>
+    <div class="card">
+      <form class="form" id="fPeso">
+        <label>Peso (kg)<input id="kg" type="number" inputmode="decimal" step="0.1" min="20" max="400" required placeholder="80,0"></label>
+        <label>Cintura (cm)<input id="cin" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="opcional"></label>
+        <label>Data<input id="kgData" type="date" required></label>
+        <button class="btn" type="submit">Registrar</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><span>Atual</span><b id="pAtual">–</b></div>
+        <div class="kpi"><span>Desde o início</span><b id="pTotal">–</b></div>
+        <div class="kpi"><span>Últimos 7 dias</span><b id="pSemana">–</b></div>
+        <div class="kpi"><span>IMC (1,84 m)</span><b id="pImc">–</b></div>
+        <div class="kpi"><span>Cintura</span><b id="pCin">–</b></div>
+        <div class="kpi"><span>Cintura desde o início</span><b id="pCinT">–</b></div>
+      </div>
+      <p class="nota">Sem meta de peso: em recomposição (trocar gordura por músculo) o peso pode até subir. A cintura caindo com o peso estável é o sinal de que está funcionando. Meça na altura do umbigo, de manhã.</p>
+      <svg id="grafico" role="img" aria-label="Gráfico do peso ao longo do tempo"></svg>
+      <ul class="lista" id="pLista"></ul>
+    </div>
+  </section>
+
+  <!-- CORPO -->
+  <section class="aba" id="aba-corpo">
+    <div class="secao"><h3>Sono, passos e calorias</h3></div>
+    <div class="card">
+      <form class="form" id="fCorpo">
+        <label>Data<input id="cData" type="date" required></label>
+        <label>Sono (horas)<input id="cSono" type="number" inputmode="decimal" step="0.1" min="0" max="24" placeholder="7,5"></label>
+        <label>Passos<input id="cPassos" type="number" inputmode="numeric" step="1" min="0" placeholder="10000"></label>
+        <label>Calorias gastas<input id="cKcal" type="number" inputmode="numeric" step="1" min="0" placeholder="2400"></label>
+        <button class="btn" type="submit">Salvar</button>
+      </form>
+      <p class="nota">Copie os números do app Samsung Health (do seu Galaxy Fit 3). Leva 20 segundos.</p>
+    </div>
+    <div class="card"><h3>Últimos 7 dias</h3><div id="corpo7"></div></div>
+    <div class="card" id="fitWeb">
+      <h3>E a conexão direta com o Galaxy Fit 3?</h3>
+      <p>Uma página web não consegue ler a pulseira. No app Android do Fornalha, o sono, os passos e as calorias chegam sozinhos pelo Health Connect.</p>
+      <p><a href="https://github.com/grandb915-debug/fornalha/releases/latest/download/Fornalha.apk" style="color:var(--gold);font-weight:700">Baixar o app Android (APK)</a></p>
+    </div>
+    <div class="card" id="fit" hidden>
+      <h3>Galaxy Fit 3</h3>
+      <p id="fitSt">Verificando o Health Connect…</p>
+      <button class="btn" id="fitBtn" type="button">Sincronizar agora</button>
+      <p class="nota">No Samsung Health, abra Configurações, depois Health Connect, e deixe ele compartilhar passos, sono e calorias.</p>
+    </div>
+    <div class="card">
+      <h3>Backup dos dados</h3>
+      <p>Para levar tudo deste aparelho para outro (ou do link do Claude para o app Android): copie o backup aqui e cole no outro lado.</p>
+      <div class="form"><button class="btn" id="bkCopia" type="button">Copiar backup</button><button class="btn" id="bkImporta" type="button">Importar backup</button></div>
+      <label style="margin-top:10px">Texto do backup<textarea id="bkTxt" rows="4" style="background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px;font:14px/1.4 monospace;width:100%"></textarea></label>
+      <p class="nota" id="bkSt"></p>
+    </div>
+  </section>
+
+  <!-- CICLO -->
+  <section class="aba" id="aba-ciclo">
+    <div class="secao"><h3>Próximos dias</h3><span>Terço e leitura todo dia</span></div>
+    <p class="nota" style="margin-top:0">Nenhum dia se repete igual antes de duas semanas. A sequência não tem fim.</p>
+    <div class="ciclo" id="ciclo"></div>
+  </section>
+</div>
+
+<div id="vitoria" role="dialog" aria-label="Dia conquistado"><div><h1>DIA CONQUISTADO</h1><p id="vitTxt"></p><small>Toque para fechar</small></div></div>
+
+<nav>
+  <a href="#hoje" data-t="hoje"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2 4 6 5 6 11a6 6 0 0 1-12 0c0-3 2-4 2-7 2 2 3 2 4 2-1-2-1-4 0-6z"/></svg>Hoje</a>
+  <a href="#peso" data-t="peso"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Peso</a>
+  <a href="#corpo" data-t="corpo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>Corpo</a>
+  <a href="#ciclo" data-t="ciclo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</a>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const START=new Date(2026,11,12);
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- ÍCONES ---------- */
+const IC={
+fe:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.5 2h3v5h5v3h-5v12h-3V10h-5V7h5z"/></svg>',
+livro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>',
+forca:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 10h2V7h3v10H4v-3H2zm20 0h-2V7h-3v10h3v-3h2zM8 11h8v2H8z"/></svg>',
+core:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="3" width="12" height="18" rx="4"/><path d="M12 3v18M6 9h12M6 15h12"/></svg>',
+corre:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',
+mente:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+agua:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>',
+lua:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11z"/></svg>',
+gelo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>',
+sol:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="14" r="4"/><path d="M12 4v3M4 14H2M22 14h-2M5.6 7.6l1.8 1.8M18.4 7.6l-1.8 1.8M2 20h20"/></svg>',
+casa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11 12 3l9 8v10H3z"/><path d="M9 21v-6h6v6"/></svg>',
+fala:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 4h16v12H9l-5 4z"/></svg>'
+};
+
+/* ---------- TAREFAS ---------- */
+const T={
+terco:{n:'Rezar o terço',d:'Com calma e presença. Sem correr pelos mistérios.',i:'fe'},
+leitura:{n:'Ler 20 páginas',d:'Do livro da cabeceira. Página pulada não conta.',i:'livro'},
+flex:{n:'100 flexões',d:'Divida em séries se precisar. Mas chegue nas 100.',i:'forca'},
+abs:{n:'100 abdominais',d:'Controle na descida. Nada de embalo.',i:'core'},
+run5:{n:'Correr 5 km',d:'Ritmo constante. Parar no meio não existe.',i:'corre'},
+tiro:{n:'Corrida com tiros: 5 km',d:'Alterne 1 min forte e 2 min leve.',i:'corre'},
+ac_pt:{n:'Academia: peito e tríceps',d:'Carga honesta, execução limpa.',i:'forca'},
+ac_cb:{n:'Academia: costas e bíceps',d:'Puxe como se puxasse o mundo.',i:'forca'},
+ac_pr:{n:'Academia: pernas',d:'Dia que separa os fortes dos que fogem.',i:'forca'},
+ac_om:{n:'Academia: ombros e core',d:'Ombros de quem carrega responsabilidade.',i:'forca'},
+ac_fb:{n:'Academia: corpo inteiro',d:'Tudo trabalha. Nada descansa.',i:'forca'},
+camin:{n:'Caminhada de 40 min',d:'Descanso ativo. Celular no bolso.',i:'corre'},
+mob:{n:'Mobilidade e alongamento: 20 min',d:'Corpo duro quebra. Corpo flexível aguenta.',i:'core'},
+gelo:{n:'Banho gelado',d:'Pelo menos 2 minutos. Respira e encara.',i:'gelo'},
+cedo:{n:'Acordar antes das 6h',d:'Quem vence a cama vence o dia.',i:'sol'},
+semredes:{n:'Sem redes sociais até o meio-dia',d:'Sua manhã é sua, não do algoritmo.',i:'mente'},
+acucar:{n:'Zero açúcar hoje',d:'Nem doce, nem refrigerante.',i:'mente'},
+cama:{n:'Arrumar a cama ao levantar',d:'Primeira vitória do dia em 60 segundos.',i:'casa'},
+silencio:{n:'10 min de silêncio e oração',d:'Sem fone, sem tela. Só você.',i:'fe'},
+diario:{n:'Escrever 3 metas no diário',d:'No papel. Meta que não é escrita é sonho.',i:'livro'},
+agua:{n:'Beber 3 litros de água',d:'Garrafa do lado o dia todo.',i:'agua'},
+telas:{n:'Sem telas 1h antes de dormir',d:'Seu sono agradece amanhã.',i:'lua'},
+prancha:{n:'Prancha: 3 min no total',d:'Pode dividir. Não pode desistir.',i:'core'},
+dormir:{n:'Deitar antes das 23h',d:'Recuperação também é treino.',i:'lua'},
+ligar:{n:'Ligar para alguém da família',d:'Força também é cuidar dos seus.',i:'fala'},
+ordem:{n:'Organizar o quarto por 15 min',d:'Ambiente bagunçado, mente bagunçada.',i:'casa'}
+};
+const FIXO=['terco','leitura'];
+const PLAN=[
+{t:'Ignição',x:['ac_pt','flex','cedo','agua'],f:'Ignição. Todo incêndio começa com uma faísca, e a faísca é você. Acende.'},
+{t:'Estrada',x:['run5','abs','gelo','semredes'],f:'Hoje é dia de estrada. Cinco quilômetros e água gelada. Seu corpo vai reclamar. Deixa reclamar.'},
+{t:'Alicerce',x:['ac_cb','abs','cama','diario'],f:'Alicerce. Prédio forte não nasce do telhado. Hoje a gente constrói por baixo.'},
+{t:'Aço flexível',x:['mob','flex','prancha','acucar'],f:'Aço que não dobra, quebra. Hoje você ganha força e mobilidade. E sem açúcar, nem chora.'},
+{t:'Raízes',x:['ac_pr','silencio','telas'],f:'Dia de perna. Árvore sem raiz cai no primeiro vento. Firma esses pés no chão.'},
+{t:'Fôlego',x:['run5','flex','gelo','agua'],f:'Fôlego. Quando o pulmão arder, lembra: é o fogo pegando.'},
+{t:'Recuperação',x:['camin','abs','ligar','ordem'],f:'Recuperação não é folga. É afiar a lâmina pra semana que vem. Caminha, cuida dos teus, arruma a casa.'},
+{t:'Segunda chama',x:['ac_om','flex','cedo','semredes'],f:'Segunda chama. A empolgação já foi embora. Agora sobra o que importa: disciplina. Acorda cedo e vai.'},
+{t:'Velocidade',x:['tiro','abs','acucar','dormir'],f:'Tiros hoje. Corre como se a preguiça estivesse te perseguindo. Porque ela está.'},
+{t:'Forja',x:['ac_fb','flex','gelo','diario'],f:'Dia da forja. Corpo inteiro no fogo. Sai daqui mais duro do que entrou.'},
+{t:'Constância',x:['run5','abs','cama','telas'],f:'Constância. Não é o dia épico que te transforma. É repetir o básico até virar caráter.'},
+{t:'Muralha',x:['ac_pr','flex','prancha','silencio'],f:'Muralha. Perna de novo e prancha. Hoje você vira parede que nada derruba.'},
+{t:'Vigília',x:['run5','abs','agua','semredes'],f:'Vigília. O cansaço vai sussurrar no teu ouvido. Responde com passos.'},
+{t:'Dia do chefe',x:['flex','abs','run5','gelo','cedo'],f:'DIA DO CHEFE. Cem flexões, cem abdominais, cinco quilômetros e água gelada. Hoje se ganha respeito.'}
+];
+
+/* ---------- FALAS ---------- */
+const L={
+abre:[
+'Acordou? Ótimo. O dia não vai se conquistar sozinho. Mostra pra ele quem manda.',
+'Olha essa lista. Não é sugestão. É ordem de batalha.',
+'Não vim aqui te consolar. Vim te lembrar do que você é capaz. Agora mexe.',
+'Disciplina não é ter vontade. É fazer mesmo sem ela. Bora.',
+'Cada missão dessa lista é um inimigo. E você não foge de inimigo.',
+'O homem que você quer ser está do outro lado dessas tarefas. Vai buscar ele.',
+'Hoje não tem "amanhã eu faço". Amanhã é desculpa com data marcada.',
+'Fogo não pede licença pra queimar. Você não precisa de permissão pra vencer.',
+'Ninguém vai vir te salvar. Por isso eu tô aqui: pra garantir que você se salve sozinho.',
+'Duas dores: a da disciplina ou a do arrependimento. Escolhe a primeira.',
+'Peito pra frente, queixo pra cima. Guerreiro não anda olhando pro chão.',
+'Já vi gente fraca virar lenda. Todos começaram onde você está: na primeira tarefa.',
+'Tua cama não vai te deixar forte. Sai dela.',
+'O fogo que te move não depende de clima, humor ou de ninguém. Acende.',
+'Teu potencial não vale nada guardado. Gasta ele hoje.',
+'Para de enrolar, porra. A lista não vai se riscar sozinha.',
+'Desculpa não queima caloria. Levanta essa bunda e vai.',
+'Se fosse fácil, qualquer um fazia. Por isso é pra você, caralho.',
+'Ninguém tá nem aí pra tua preguiça. Você também não devia estar. Mexe.'
+],
+noite:[
+'Ainda tem missão pendente e o dia tá acabando. Vai dormir derrotado? Acho que não.',
+'O relógio tá correndo. Cada minuto parado é presente pra preguiça.',
+'Noite não é desculpa. Lenda também treina no escuro.',
+'Vai deixar missão pendente e dormir tranquilo? Nem fodendo. Levanta.'
+],
+feito:[
+'ISSO! Uma a menos. Próxima!',
+'Tá vendo? Ninguém morreu. Agora a próxima.',
+'Boa. Mas não para pra comemorar, que o fogo esfria.',
+'É assim que se faz. Sem drama, sem desculpa.',
+'Mais uma derrubada! Sente isso? É o teu fogo crescendo.',
+'Respeito. Agora prova que não foi sorte.',
+'Vitória pequena hoje, império amanhã.',
+'Esse é o cara que eu conheço. Continua!',
+'Mais lenha na fogueira! QUEIMA!',
+'Feito é melhor que perfeito. E você fez. Avança.',
+'Teu eu de ontem não fazia isso. Teu eu de hoje faz. Entendeu a diferença?',
+'Nem pisca. Já é hora da próxima.',
+'O fraco pensa. O forte faz. Você fez.',
+'AÍ SIM! Isso é sangue quente nas veias!',
+'PUTA QUE PARIU, ISSO! Mais uma no chão!',
+'Que porra de desempenho foi esse? Absurdo. Próxima!',
+'Caralho, tá voando hoje. Não freia.'
+],
+tarefa:{
+terco:'Corpo forte, espírito mais forte ainda. Fé também é treino.',
+leitura:'Vinte páginas mais longe da ignorância. Mente afiada corta mais.',
+run5:'Cinco quilômetros arrancados do chão com as próprias pernas. Isso é teu.',
+tiro:'Tiros feitos. A preguiça ficou comendo poeira lá atrás.',
+flex:'Cem vezes você empurrou o mundo pra longe. Ele cedeu.',
+abs:'Núcleo de aço. É dali que nasce todo golpe.',
+gelo:'Água gelada e você nem piscou. Medo, anota esse nome: é teu dono agora.',
+cedo:'Acordou antes do sol. Hoje ele que tá correndo atrás de você.'
+},
+ultima:[
+'Falta UMA. Só uma. Termina isso e o dia é teu.',
+'Tá sentindo o cheiro da vitória? Falta uma. Não amolece agora.'
+],
+tudo:[
+'Hoje você não foi um homem comum. Foi um que cumpre o que promete.',
+'Olha pra trás e vê o rastro de fogo que você deixou. Amanhã a gente queima mais alto.',
+'Isso é o que acontece quando você para de negociar consigo mesmo.',
+'Venceu o dia. Agora descansa como guerreiro, não como preguiçoso. Amanhã tem mais.',
+'Missão cumprida. Eu sabia. Mentira, não sabia. Você me provou. Respeito.',
+'TUDO FEITO, PORRA! É disso que eu tô falando!'
+],
+desfaz:[
+'Desmarcou? Então não tava feito. Honestidade é a primeira disciplina.',
+'Voltar atrás tudo bem. Não voltar pra fazer, aí não.',
+'Mentir pra lista é mentir pra si mesmo. Bom que corrigiu. Agora faz de verdade.',
+'Desmarcou? Porra. Então vai lá e faz direito.'
+],
+toque:[
+'Tá me cutucando por quê? As missões tão ali embaixo.',
+'Quer motivação? Motivação é olhar pra lista e ver tudo riscado.',
+'Não sou teu amigo de sofá. Sou o fogo que não te deixa parar.',
+'Se o caminho é difícil, é porque é subida. Descida é fácil e leva pra baixo.',
+'Os maiores guerreiros não nasceram prontos. Foram forjados. Você tá na forja agora.',
+'Medo? Joga na fornalha. Vira combustível.',
+'Ninguém lembra do cara que quase fez. Faz.',
+'Teu limite é só o lugar onde você parou da última vez.',
+'Para de esperar o momento perfeito. Ele é esse aqui.',
+'Quando tudo pesar, levanta mais um pouco. É assim que se cresce.',
+'Se eu acredito em você? Pergunta errada. Você acredita? Então PROVA.',
+'Grita por dentro se precisar. Mas não para.',
+'Conforto é prisão bonita. Arromba a porta.',
+'Cansado? Ótimo. Significa que você tá fazendo alguma coisa.',
+'Eu não grito porque tô bravo. Grito porque teu potencial é alto demais pra falar baixo.',
+'Cansado é o caralho. Cansado fica quem terminou. Você terminou? Então vai.',
+'Para de me olhar e vai treinar, porra.',
+'Músculo não cresce com intenção. Cresce com ferro e suor. Vai.'
+],
+pesoDesce:['Desceu. A balança tá começando a te respeitar.','Menos peso, mais guerreiro. Mantém a pressão.'],
+pesoSobe:['Subiu. Sem chororô. Ajusta e ataca de novo.','A balança te provocou. Responde com treino, não com desculpa.'],
+pesoIgual:['Estável. Estabilidade é boa quando é escolha. Decide o próximo passo.'],
+pesoPrimeiro:['Primeiro registro. Agora a gente tem um ponto de partida. Daqui só pra frente.'],
+corpo:['Anotado. Conhece teu corpo como conhece teu inimigo.','Dado registrado. Quem mede, controla.'],
+sonoPouco:'Menos de 6 horas de sono? Guerreiro cansado erra golpe. Hoje dorme direito.',
+passosMuitos:'Mais de dez mil passos. As pernas tão trabalhando. Respeito.',
+caiu:'Ontem você caiu. Grande coisa. Importa quem levanta. Hoje a contagem recomeça.',
+seq:n=>`${n} dias seguidos. Isso já não é sorte, é caráter. Não ouse quebrar.`
+};
+
+/* ---------- DATAS ---------- */
+const z=n=>String(n).padStart(2,'0');
+const kd=d=>`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;
+const pd=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const meia=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const idx=d=>{const n=Math.round((meia(d)-START)/864e5);return((n%14)+14)%14};
+const tarefas=d=>[...FIXO,...PLAN[idx(d)].x];
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmtBR=k=>{const d=pd(k);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})};
+const num=(v,c=1)=>Number(v).toLocaleString('pt-BR',{minimumFractionDigits:c,maximumFractionDigits:c});
+
+/* ---------- ESTADO ---------- */
+const LK='fornalha-v1';
+let S={dias:{},peso:{},saude:{},pend:{}};
+try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s)S={...S,...s}}catch(e){}
+const N=window.Nativo||null;
+let somOn=true;
+
+try{somOn=localStorage.getItem(LK+'-som')!=='0'}catch(e){}
+const guarda=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+let db=null,nuvem='local';
+const filas={};
+function salva(col,key,val){
+  if(val==null)delete S[col][key];else S[col][key]=val;
+  const pk=col+'/'+key;
+  if(db){
+    filas[pk]=(filas[pk]||Promise.resolve()).then(()=>val==null?db.doc(pk).delete():db.doc(pk).set(val)).catch(()=>{S.pend[pk]=1;guarda()});
+  }else S.pend[pk]=1;
+  guarda();
+}
+
+/* ---------- SOM ---------- */
+let ac=null;
+function tom(freqs,dur=.09,tipo='square',vol=.06){
+  if(!somOn)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const t0=ac.currentTime;
+    freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=tipo;o.frequency.value=f;
+      const s=t0+i*dur;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(vol,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+dur*1.8);
+      o.connect(g).connect(ac.destination);o.start(s);o.stop(s+dur*2)});
+  }catch(e){}
+}
+const somFeito=()=>tom([523,659,784,1047],.07);
+const somTudo=()=>{tom([392,523,659,784,1047,1319],.11,'sawtooth',.05);setTimeout(()=>tom([1047,1319,1568],.25,'triangle',.07),700)};
+const somDesfaz=()=>tom([330,247],.1,'triangle');
+const vibra=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- BALÃO ---------- */
+let tw=null;
+function diz(txt,grita){
+  const b=$('#balao');clearInterval(tw);b.textContent='';let i=0;
+  if(grita){b.classList.remove('grita');void b.offsetWidth;b.classList.add('grita');const m=$('#mentor');m.classList.remove('grita');void m.offsetWidth;m.classList.add('grita')}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){b.textContent=txt;return}
+  tw=setInterval(()=>{b.textContent=txt.slice(0,++i);if(i>=txt.length)clearInterval(tw)},18);
+}
+
+/* ---------- PARTÍCULAS ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let P=[],rodando=false;
+const dim=()=>{const r=devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)};
+dim();addEventListener('resize',dim);
+const reduz=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function explode(x,y,n=40,forca=7){
+  if(reduz())return;
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=Math.random()*forca+2;
+    P.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,v:1,r:Math.random()*4+2,c:pick(['#ffc93c','#ff5a1f','#d7261e','#fff3c4'])})}
+  if(!rodando){rodando=true;requestAnimationFrame(passo)}
+}
+function passo(){
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  P=P.filter(p=>p.v>0);
+  for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=.18;p.vx*=.98;p.v-=.018;
+    cx.globalAlpha=Math.max(p.v,0);cx.fillStyle=p.c;cx.beginPath();cx.arc(p.x,p.y,p.r*p.v+.5,0,7);cx.fill()}
+  cx.globalAlpha=1;
+  if(P.length)requestAnimationFrame(passo);else{rodando=false;cx.clearRect(0,0,innerWidth,innerHeight)}
+}
+function chuva(){
+  if(reduz())return;
+  for(let k=0;k<6;k++)setTimeout(()=>explode(Math.random()*innerWidth,innerHeight*(.2+Math.random()*.5),60,10),k*220);
+}
+function flutua(x,y,t){const s=document.createElement('span');s.className='float';s.textContent=t;s.style.left=x+'px';s.style.top=y+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
+
+/* ---------- CÁLCULOS ---------- */
+const feitos=k=>(S.dias[k]&&S.dias[k].done)||[];
+function completo(k){const t=tarefas(pd(k));const f=feitos(k);return t.every(id=>f.includes(id))}
+function sequencia(){
+  const hoje=new Date();let d=completo(kd(hoje))?hoje:addD(hoje,-1);let n=0;
+  while(completo(kd(d))){n++;d=addD(d,-1);if(n>3650)break}
+  return n;
+}
+const RANKS=[[0,'Faísca'],[300,'Brasa'],[800,'Chama'],[1600,'Fogueira'],[3000,'Incêndio'],[5000,'Vulcão'],[8000,'Sol nascente'],[12000,'Supernova']];
+function xp(){let s=0;for(const k in S.dias){const t=tarefas(pd(k));const f=feitos(k).filter(id=>t.includes(id));s+=f.length*10+(f.length===t.length?50:0)}return s}
+
+/* ---------- RENDER HOJE ---------- */
+let hojeK=kd(new Date());
+function render(){
+  const hoje=new Date();hojeK=kd(hoje);
+  const i=idx(hoje),p=PLAN[i],lista=tarefas(hoje),f=feitos(hojeK);
+  $('#dataTxt').textContent=hoje.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  $('#diaTitulo').textContent=p.t;
+  $('#tasks').innerHTML=lista.map(id=>{const t=T[id];return`<button type="button" class="task${f.includes(id)?' ok':''}" data-id="${id}"><span class="ic">${IC[t.i]}</span><span><b>${t.n}</b><small>${t.d}</small></span><span class="xp">+10</span></button>`}).join('');
+  atualiza();
+  renderCiclo();
+}
+function atualiza(){
+  const lista=tarefas(new Date()),f=feitos(hojeK).filter(id=>lista.includes(id));
+  const pct=lista.length?f.length/lista.length:0;
+  $('#ring').style.strokeDashoffset=289*(1-pct);
+  $('#flama').style.setProperty('--p',pct);
+  $('#conta').textContent=`${f.length}/${lista.length}`;
+  const falta=lista.length-f.length;
+  $('#faltam').textContent=falta?`faltam ${falta}`:'tudo feito';
+  $('#seq').textContent=sequencia();
+  const x=xp();let r=0;while(r<RANKS.length-1&&x>=RANKS[r+1][0])r++;
+  const prox=RANKS[r+1];
+  $('#rank').textContent=`Nível ${r+1} · ${RANKS[r][1]}`;
+  $('#xpbar').style.width=(prox?((x-RANKS[r][0])/(prox[0]-RANKS[r][0]))*100:100)+'%';
+  $('#xptxt').textContent=prox?`${x} XP · ${prox[0]-x} para ${prox[1]}`:`${x} XP · nível máximo`;
+}
+
+$('#tasks').addEventListener('click',e=>{
+  const b=e.target.closest('.task');if(!b)return;
+  const id=b.dataset.id,lista=tarefas(new Date());
+  let f=[...feitos(hojeK)];
+  const r=b.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;
+  const antesRank=$('#rank').textContent;
+  if(f.includes(id)){
+    f=f.filter(v=>v!==id);b.classList.remove('ok');
+    salva('dias',hojeK,{done:f,t:Date.now()});
+    somDesfaz();vibra(20);diz(pick(L.desfaz));atualiza();return;
+  }
+  f.push(id);b.classList.add('ok');
+  b.style.setProperty('--x',(x-r.left)+'px');b.style.setProperty('--y',(y-r.top)+'px');
+  b.classList.remove('flash');void b.offsetWidth;b.classList.add('flash');
+  salva('dias',hojeK,{done:f,t:Date.now()});
+  explode(x,y);flutua(x,y-10,'+10 XP');vibra(35);
+  const falta=lista.filter(v=>!f.includes(v)).length;
+  atualiza();
+  if(falta===0){
+    somTudo();vibra([60,40,60,40,160]);
+    setTimeout(()=>{flutua(innerWidth/2,innerHeight/2,'+50 XP BÔNUS');vitoria()},350);
+  }else{
+    somFeito();
+    if(falta===1)diz(pick(L.ultima),true);
+    else diz(L.tarefa[id]&&Math.random()<.6?L.tarefa[id]:pick(L.feito),Math.random()<.4);
+  }
+  if($('#rank').textContent!==antesRank)setTimeout(()=>{diz(`SUBIU DE NÍVEL! Agora você é ${$('#rank').textContent.split('· ')[1]}. E isso é só o começo.`,true);chuva()},falta?400:4200);
+});
+function vitoria(){
+  const t=pick(L.tudo);$('#vitTxt').textContent=t;
+  $('#vitoria').classList.add('on');document.body.classList.remove('treme');void document.body.offsetWidth;document.body.classList.add('treme');
+  chuva();diz(t,true);
+  clearTimeout(vitoria.t);vitoria.t=setTimeout(()=>$('#vitoria').classList.remove('on'),5000);
+}
+$('#vitoria').addEventListener('click',()=>$('#vitoria').classList.remove('on'));
+$('#mentor').addEventListener('click',()=>{diz(pick(L.toque),true);tom([196,262],.08,'sawtooth',.04)});
+$('#som').addEventListener('click',()=>{somOn=!somOn;try{localStorage.setItem(LK+'-som',somOn?'1':'0')}catch(e){}$('#som').textContent='Som: '+(somOn?'ligado':'desligado');if(somOn)somFeito()});
+$('#som').textContent='Som: '+(somOn?'ligado':'desligado');
+
+/* ---------- CICLO ---------- */
+function renderCiclo(){
+  const hoje=new Date();
+  $('#ciclo').innerHTML=[...Array(14)].map((_,j)=>{
+    const d=addD(hoje,j),k=kd(d),p=PLAN[idx(d)],t=tarefas(d),f=feitos(k).filter(v=>t.includes(v));
+    const quando=j===0?'HOJE':j===1?'AMANHÃ':d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).toUpperCase();
+    return`<div class="dia${j===0?' hoje':''}"><div class="n">${quando}</div><h4>${p.t}</h4><ul>${p.x.map(id=>`<li>${T[id].n}</li>`).join('')}</ul>${j===0?`<div class="pct"><i style="width:${Math.round(f.length/t.length*100)}%"></i></div>`:''}</div>`}).join('');
+}
+
+/* ---------- PESO ---------- */
+const ALT=1.84;
+const pesosOrd=()=>Object.keys(S.peso).filter(k=>S.peso[k]&&isFinite(S.peso[k].kg)).sort().map(k=>({k,kg:+S.peso[k].kg}));
+function renderPeso(){
+  const a=pesosOrd();
+  const dif=(v,el)=>{el.textContent=v==null?'–':(v>0?'+':'')+num(v)+' kg';el.className=v==null||v===0?'':v<0?'down':'up'};
+  $('#pAtual').textContent=a.length?num(a.at(-1).kg)+' kg':'–';
+  dif(a.length>1?a.at(-1).kg-a[0].kg:null,$('#pTotal'));
+  const lim=kd(addD(new Date(),-7));const ant=[...a].reverse().find(p=>p.k<=lim);
+  dif(a.length&&ant?a.at(-1).kg-ant.kg:null,$('#pSemana'));
+  $('#pLista').innerHTML=[...a].reverse().slice(0,30).map(p=>`<li><span>${fmtBR(p.k)} · <b>${num(p.kg)} kg</b>${S.peso[p.k].cin!=null&&isFinite(S.peso[p.k].cin)?' · '+num(S.peso[p.k].cin)+' cm':''}</span><button type="button" data-k="${p.k}">Apagar</button></li>`).join('')||'<li>Nenhum registro ainda. Sobe na balança.</li>';
+  const im=a.length?a.at(-1).kg/(ALT*ALT):null;$('#pImc').textContent=im?num(im):'–';
+  const c=Object.keys(S.peso).sort().filter(k=>S.peso[k]&&isFinite(S.peso[k].cin)&&S.peso[k].cin!=null).map(k=>+S.peso[k].cin);
+  $('#pCin').textContent=c.length?num(c.at(-1))+' cm':'–';
+  const dc=c.length>1?c.at(-1)-c[0]:null;const ec=$('#pCinT');ec.textContent=dc==null?'–':(dc>0?'+':'')+num(dc)+' cm';ec.className=dc==null||dc===0?'':dc<0?'down':'up';
+  grafico(a);
+}
+function grafico(a){
+  const s=$('#grafico'),w=s.clientWidth||320,h=200,pad=34;
+  if(a.length<2){s.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="#c9a594" font-size="14">O gráfico aparece a partir do 2º registro</text>`;return}
+  const t0=pd(a[0].k)*1,t1=pd(a.at(-1).k)*1||t0+1;
+  let mn=Math.min(...a.map(p=>p.kg)),mx=Math.max(...a.map(p=>p.kg));if(mx-mn<1){mn-=.5;mx+=.5}
+  const X=k=>pad+((pd(k)-t0)/((t1-t0)||1))*(w-pad-12),Y=v=>12+(1-(v-mn)/(mx-mn))*(h-40);
+  const pts=a.map(p=>`${X(p.k).toFixed(1)},${Y(p.kg).toFixed(1)}`);
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  s.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></linearGradient></defs>
+  <text x="2" y="${Y(mx)+4}" fill="#c9a594" font-size="12">${num(mx)}</text><text x="2" y="${Y(mn)+4}" fill="#c9a594" font-size="12">${num(mn)}</text>
+  <polygon points="${pad},${h-28} ${pts.join(' ')} ${X(a.at(-1).k)},${h-28}" fill="url(#ga)"/>
+  <polyline points="${pts.join(' ')}" fill="none" stroke="#ffc93c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  ${a.map(p=>`<circle cx="${X(p.k)}" cy="${Y(p.kg)}" r="4" fill="#ff5a1f" stroke="#120605" stroke-width="2"/>`).join('')}
+  <text x="${pad}" y="${h-8}" fill="#c9a594" font-size="12">${fmtBR(a[0].k)}</text><text x="${w-12}" y="${h-8}" fill="#c9a594" font-size="12" text-anchor="end">${fmtBR(a.at(-1).k)}</text>`;
+}
+const roG=new ResizeObserver(()=>grafico(pesosOrd()));roG.observe($('#grafico'));
+$('#fPeso').addEventListener('submit',e=>{
+  e.preventDefault();const kg=parseFloat(String($('#kg').value).replace(',','.')),k=$('#kgData').value;
+  if(!isFinite(kg)||!k)return;
+  const ant=pesosOrd().filter(p=>p.k<k).at(-1);
+  const cin=parseFloat(String($('#cin').value).replace(',','.'));
+  salva('peso',k,{kg:Math.round(kg*10)/10,cin:isFinite(cin)?cin:null,t:Date.now()});
+  renderPeso();$('#kg').value='';$('#cin').value='';
+  const r=$('#fPeso').querySelector('button').getBoundingClientRect();explode(r.left+r.width/2,r.top,30,6);somFeito();
+  diz(!ant?pick(L.pesoPrimeiro):kg<ant.kg?pick(L.pesoDesce):kg>ant.kg?pick(L.pesoSobe):pick(L.pesoIgual),true);
+});
+$('#pLista').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]');if(!b)return;
+  if(!b.classList.contains('conf')){b.classList.add('conf');b.textContent='Confirmar';setTimeout(()=>{b.classList.remove('conf');b.textContent='Apagar'},3000);return}
+  salva('peso',b.dataset.k,null);renderPeso();
+});
+
+/* ---------- CORPO ---------- */
+function renderCorpo(){
+  const hoje=new Date();const dias=[...Array(7)].map((_,i)=>kd(addD(hoje,i-6)));
+  const v=(k,c)=>S.saude[k]&&isFinite(S.saude[k][c])?+S.saude[k][c]:null;
+  const bloco=(tit,c,max,fmt)=>`<h4 style="margin:12px 0 4px">${tit}</h4><div class="barras">${dias.map(k=>{const x=v(k,c);return`<div class="barra"><span>${fmtBR(k).replace('.','')}</span><div><i style="width:${x==null?0:Math.min(100,x/max*100)}%"></i></div><em>${x==null?'–':fmt(x)}</em></div>`}).join('')}</div>`;
+  $('#corpo7').innerHTML=bloco('Sono','sono',9,x=>num(x)+' h')+bloco('Passos','passos',15000,x=>num(x,0))+bloco('Calorias','kcal',3500,x=>num(x,0));
+  const k=$('#cData').value;const s=S.saude[k]||{};
+  if(document.activeElement?.closest?.('#fCorpo')==null){$('#cSono').value=s.sono??'';$('#cPassos').value=s.passos??'';$('#cKcal').value=s.kcal??''}
+}
+$('#cData').addEventListener('change',()=>{const s=S.saude[$('#cData').value]||{};$('#cSono').value=s.sono??'';$('#cPassos').value=s.passos??'';$('#cKcal').value=s.kcal??''});
+$('#fCorpo').addEventListener('submit',e=>{
+  e.preventDefault();const k=$('#cData').value;if(!k)return;
+  const n=id=>{const x=parseFloat(String($(id).value).replace(',','.'));return isFinite(x)?x:null};
+  const o={sono:n('#cSono'),passos:n('#cPassos'),kcal:n('#cKcal'),t:Date.now()};
+  if(o.sono==null&&o.passos==null&&o.kcal==null)return;
+  salva('saude',k,o);renderCorpo();somFeito();
+  diz(o.sono!=null&&o.sono<6?L.sonoPouco:o.passos!=null&&o.passos>=10000?L.passosMuitos:pick(L.corpo),true);
+});
+
+/* ---------- GALAXY FIT (app Android) ---------- */
+let fitManual=false,fitAcao='sync';
+function fitSync(manual){if(!N)return;fitManual=manual;$('#fitSt').textContent='Lendo dados do Health Connect…';try{N.lerSaude(7)}catch(e){$('#fitSt').textContent='Falhou ao ler: '+e}}
+window.__saude=s=>{
+  let r;try{r=JSON.parse(s)}catch(e){return}
+  if(r.erro==='permissao'){fitAcao='perm';$('#fitBtn').textContent='Permitir acesso';$('#fitSt').textContent='Falta liberar o acesso aos dados de saúde.';return}
+  if(r.erro==='indisponivel'){fitAcao='instalar';$('#fitBtn').textContent='Instalar Health Connect';$('#fitSt').textContent='O Health Connect não está instalado ou precisa de atualização.';return}
+  if(r.erro){$('#fitSt').textContent='Erro ao ler: '+String(r.erro);return}
+  fitAcao='sync';$('#fitBtn').textContent='Sincronizar agora';
+  let n=0;for(const k in (r.dias||{})){const o=r.dias[k];if(!o||!Object.keys(o).length)continue;const old=S.saude[k]||{};
+    const novo={sono:o.sono??old.sono??null,passos:o.passos??old.passos??null,kcal:o.kcal??old.kcal??null,fonte:'fit'};
+    if(old.sono!==novo.sono||old.passos!==novo.passos||old.kcal!==novo.kcal){salva('saude',k,{...novo,t:Date.now()});n++}}
+  const d=new Date();$('#fitSt').textContent=`Sincronizado às ${z(d.getHours())}:${z(d.getMinutes())}.`+(n?` ${n} dia(s) atualizados.`:'');
+  renderCorpo();
+  if(fitManual){const h=(S.saude[kd(d)]||{});diz(h.passos>=10000?L.passosMuitos:h.sono!=null&&h.sono<6?L.sonoPouco:'Dados da pulseira puxados. Agora não tem como mentir pra mim.',true)}
+};
+window.__permissao=ok=>{if(ok)fitSync(true);else $('#fitSt').textContent='Acesso negado. Toque em "Permitir acesso" para tentar de novo.'};
+$('#fitBtn').addEventListener('click',()=>{if(!N)return;try{if(fitAcao==='perm')N.pedirPermissao();else if(fitAcao==='instalar')N.abrirHealthConnect();else fitSync(true)}catch(e){}});
+if(N){$('#fit').hidden=false;$('#fitWeb').hidden=true;setTimeout(()=>fitSync(false),600)}
+
+/* ---------- BACKUP ---------- */
+$('#bkCopia').addEventListener('click',async()=>{
+  const t=JSON.stringify({app:'fornalha',v:1,dias:S.dias,peso:S.peso,saude:S.saude});$('#bkTxt').value=t;
+  try{await navigator.clipboard.writeText(t);$('#bkSt').textContent='Backup copiado. Cole no outro aparelho em "Texto do backup" e toque em Importar.'}
+  catch(e){$('#bkTxt').select();$('#bkSt').textContent='Não consegui copiar sozinho. Selecione o texto acima e copie.'}
+});
+$('#bkImporta').addEventListener('click',()=>{
+  const b=$('#bkImporta');let o;try{o=JSON.parse($('#bkTxt').value)}catch(e){$('#bkSt').textContent='Esse texto não é um backup válido.';return}
+  if(!o||o.app!=='fornalha'){$('#bkSt').textContent='Esse texto não é um backup do Fornalha.';return}
+  if(!b.dataset.conf){b.dataset.conf=1;b.textContent='Confirmar importação';setTimeout(()=>{delete b.dataset.conf;b.textContent='Importar backup'},4000);return}
+  delete b.dataset.conf;b.textContent='Importar backup';let n=0;
+  for(const col of ['dias','peso','saude'])for(const k in (o[col]||{})){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&o[col][k]&&typeof o[col][k]==='object'){salva(col,k,o[col][k]);n++}}
+  $('#bkSt').textContent=`${n} registros importados.`;render();renderCorpo();renderPeso();diz('Backup restaurado. Tua história veio junto. Agora continua escrevendo ela.',true);
+});
+
+/* ---------- ABAS ---------- */
+const ABAS=['hoje','peso','corpo','ciclo'];
+function aba(){
+  const h=location.hash.slice(1),a=ABAS.includes(h)?h:'hoje';
+  ABAS.forEach(x=>{$('#aba-'+x).classList.toggle('on',x===a);document.querySelector(`nav a[data-t="${x}"]`).classList.toggle('on',x===a)});
+  if(a==='peso')renderPeso();if(a==='corpo')renderCorpo();
+}
+addEventListener('hashchange',aba);
+
+/* ---------- ABERTURA ---------- */
+function abertura(){
+  const hoje=new Date(),lista=tarefas(hoje),f=feitos(hojeK);
+  const ontem=kd(addD(hoje,-1)),temHist=Object.keys(S.dias).some(k=>k<hojeK);
+  const sq=sequencia();
+  if(lista.every(id=>f.includes(id)))return diz('Hoje já tá conquistado. Descansa, mas não amolece. Amanhã tem mais.');
+  if(hoje.getHours()>=21&&f.length<lista.length)return diz(pick(L.noite),true);
+  if(sq>=3&&Math.random()<.5)return diz(L.seq(sq),true);
+  if(temHist&&!completo(ontem)&&sq===0&&Math.random()<.6)return diz(L.caiu,true);
+  diz(Math.random()<.5?PLAN[idx(hoje)].f:pick(L.abre),true);
+}
+const hojeISO=kd(new Date());$('#kgData').value=hojeISO;$('#cData').value=hojeISO;
+render();aba();setTimeout(abertura,250);
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&N)fitSync(false);if(!document.hidden&&kd(new Date())!==hojeK){render();abertura();$('#kgData').value=$('#cData').value=kd(new Date())}});
+
+/* ---------- NUVEM ---------- */
+function marcaSync(){$('#pesoSync').textContent=nuvem==='ok'?'salvo na sua conta':nuvem==='local'?'salvo só neste aparelho':'conectando…'}
+marcaSync();
+(async()=>{
+  try{
+    if(!window.claude||!window.claude.use)return;
+    nuvem='…';marcaSync();
+    const d=await window.claude.use('db');
+    if(!d){nuvem='local';marcaSync();return}
+    db=d;nuvem='ok';marcaSync();
+    // envia o que ficou pendente enquanto offline
+    for(const pk of Object.keys(S.pend)){const[col,key]=pk.split('/');const val=S[col]&&S[col][key];
+      try{if(val==null)await db.doc(pk).delete();else await db.doc(pk).set(val);delete S.pend[pk]}catch(e){}}
+    guarda();
+    for(const col of ['dias','peso','saude']){
+      db.collection(col).onSnapshot(snap=>{
+        if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
+        const m={};for(const s of snap.docs){const id=s.id||(s.ref&&s.ref.id);if(id)m[id]=s.data()}
+        for(const pk in S.pend){const[c,k]=pk.split('/');if(c===col){if(S[c][k]==null)delete m[k];else m[k]=S[c][k]}}
+        S[col]=m;guarda();
+        if(col==='dias'){const f=feitos(hojeK);document.querySelectorAll('.task').forEach(b=>b.classList.toggle('ok',f.includes(b.dataset.id)));atualiza();renderCiclo()}
+        if(col==='peso'&&$('#aba-peso').classList.contains('on'))renderPeso();
+        if(col==='saude'&&$('#aba-corpo').classList.contains('on'))renderCorpo();
+      },()=>{});
+    }
+  }catch(e){nuvem='local';marcaSync()}
+})();
+}
+</script>
+</body>
+</html>
