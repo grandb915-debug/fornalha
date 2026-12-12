@@ -22,6 +22,8 @@ import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.records.metadata.DataOrigin
+import android.os.Build
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewAssetLoader
 import kotlinx.coroutines.Dispatchers
@@ -257,7 +259,57 @@ class MainActivity : ComponentActivity() {
         out.toString()
     }
 
+    /** Testa várias formas de leitura para descobrir por que os dados não aparecem. */
+    private suspend fun diagnostico(): String = withContext(Dispatchers.IO) {
+        val o = JSONObject()
+        fun tenta(nome: String, f: suspend () -> Any?) = try { o.put(nome, f()) } catch (e: Throwable) { o.put(nome, "ERRO " + e.javaClass.simpleName + ": " + e.message) }
+        o.put("android", Build.VERSION.SDK_INT)
+        o.put("aparelho", Build.MANUFACTURER + " " + Build.MODEL)
+        o.put("hcStatus", HealthConnectClient.getSdkStatus(this@MainActivity))
+        try {
+            val hc = HealthConnectClient.getOrCreate(this@MainActivity)
+            val agora = Instant.now()
+            val dia = agora.minusSeconds(86400)
+            val mes = agora.minusSeconds(30L * 86400)
+            o.put("concedidas", JSONArray(hc.permissionController.getGrantedPermissions().toList().sorted()))
+            o.put("hcFeatures", hc.features.toString())
+            tenta("passos24h") { lerTodos(hc, StepsRecord::class, TimeRangeFilter.between(dia, agora)).size }
+            tenta("passos30d") { lerTodos(hc, StepsRecord::class, TimeRangeFilter.after(mes)).size }
+            tenta("passosSamsung30d") {
+                hc.readRecords(ReadRecordsRequest(StepsRecord::class, TimeRangeFilter.after(mes),
+                    dataOriginFilter = setOf(DataOrigin("com.sec.android.app.shealth")))).records.size
+            }
+            tenta("passosAgregado24h") { hc.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(dia, agora)))[StepsRecord.COUNT_TOTAL] }
+            tenta("passosAgregadoSamsung24h") {
+                hc.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(dia, agora),
+                    dataOriginFilter = setOf(DataOrigin("com.sec.android.app.shealth"))))[StepsRecord.COUNT_TOTAL]
+            }
+            tenta("origensAgregado24h") {
+                hc.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(dia, agora))).dataOrigins.joinToString { it.packageName }
+            }
+            tenta("sono30d") { lerTodos(hc, SleepSessionRecord::class, TimeRangeFilter.after(mes)).size }
+            tenta("kcal30d") { lerTodos(hc, TotalCaloriesBurnedRecord::class, TimeRangeFilter.after(mes)).size }
+            tenta("kcalAtiva30d") { lerTodos(hc, ActiveCaloriesBurnedRecord::class, TimeRangeFilter.after(mes)).size }
+            tenta("exemploPasso") {
+                lerTodos(hc, StepsRecord::class, TimeRangeFilter.after(mes)).lastOrNull()?.let {
+                    "${it.startTime} a ${it.endTime}: ${it.count} (${it.metadata.dataOrigin.packageName})"
+                } ?: "nenhum"
+            }
+        } catch (e: Throwable) {
+            o.put("erro", e.javaClass.simpleName + ": " + e.message)
+        }
+        o.toString(1)
+    }
+
     inner class Ponte {
+        @JavascriptInterface
+        fun diagnostico(id: String) {
+            lifecycleScope.launch {
+                val r = this@MainActivity.diagnostico()
+                js("window.__registros&&window.__registros(${JSONObject.quote(id)},${JSONObject.quote(r)})")
+            }
+        }
+
         @JavascriptInterface
         fun lerRegistros(id: String, tipo: String, ini: Double, fim: Double) {
             lifecycleScope.launch {
@@ -267,7 +319,7 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun versao(): String = "2"
+        fun versao(): String = "3"
 
         @JavascriptInterface
         fun saudeStatus(): Int = HealthConnectClient.getSdkStatus(this@MainActivity)
