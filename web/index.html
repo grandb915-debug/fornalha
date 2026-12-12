@@ -751,9 +751,35 @@ $('#fCorpo').addEventListener('submit',e=>{
 
 /* ---------- GALAXY FIT (app Android) ---------- */
 let fitManual=false,fitAcao='sync';
-function fitSync(manual){if(!N)return;fitManual=manual;$('#fitSt').textContent='Lendo dados do Health Connect…';try{N.lerSaude(7)}catch(e){$('#fitSt').textContent='Falhou ao ler: '+e}}
-window.__saude=s=>{
-  let r;try{r=JSON.parse(s)}catch(e){return}
+const NOMES={'com.sec.android.app.shealth':'Samsung Health','com.google.android.apps.fitness':'Google Fit','com.google.android.apps.healthdata':'Health Connect','com.fitbit.FitbitMobile':'Fitbit','com.strava':'Strava'};
+const nomeApp=o=>NOMES[o]||o;
+let fitFontes='';
+const espera={};let seqReq=0;
+window.__registros=(id,s)=>{const cb=espera[id];delete espera[id];if(!cb)return;let r;try{r=JSON.parse(s)}catch(e){r={erro:'json'}}cb(r)};
+const pede=(tipo,ini,fim)=>new Promise(ok=>{const id='r'+(++seqReq);espera[id]=ok;setTimeout(()=>{if(espera[id]){delete espera[id];ok({erro:'tempo esgotado'})}},30000);try{N.lerRegistros(id,tipo,ini,fim)}catch(e){delete espera[id];ok({erro:String(e)})}});
+// Soma por dia e por app de origem; usa o app com o maior total (evita contar em dobro celular + pulseira).
+function porDia(recs,valor,diaDe){const m={};for(const r of recs){const k=diaDe(r);const o=r.o;(m[k]=m[k]||{})[o]=((m[k]||{})[o]||0)+valor(r)}
+  const out={};for(const k in m){let best=null;for(const o in m[k])if(best==null||m[k][o]>m[k][best])best=o;out[k]={v:m[k][best],o:best}}return out}
+async function lerRegistros(dias){
+  const hoje=new Date(),ini=addD(hoje,-(dias-1)),i0=+addD(ini,-1)+18*36e5,f0=+addD(hoje,1);
+  const [ps,so,kc,ka]=await Promise.all([pede('passos',+ini,f0),pede('sono',i0,f0),pede('kcal',+ini,f0),pede('kcalAtiva',+ini,f0)]);
+  const err=[ps,so,kc,ka].find(x=>x.erro);if(err)return{erro:err.erro};
+  const diaIni=r=>kd(new Date(r.i));
+  const diaSono=r=>{const f=new Date(r.f);return kd(f.getHours()>=18?addD(f,1):f)};
+  const acordado=new Set([1,3,7]);
+  const durSono=r=>{let ms=r.f-r.i;for(const e of (r.e||[]))if(acordado.has(e.t))ms-=e.f-e.i;return Math.max(0,ms)/36e5};
+  const P=porDia(ps.r,r=>r.v,diaIni),Sn=porDia(so.r,durSono,diaSono),K=porDia(kc.r,r=>r.v,diaIni),KA=porDia(ka.r,r=>r.v,diaIni);
+  const fontes=new Set([...ps.r,...so.r,...kc.r,...ka.r].map(r=>nomeApp(r.o)));
+  fitFontes=fontes.size?'Fontes: '+[...fontes].join(', ')+'.':'';
+  const out={};for(let j=0;j<dias;j++){const k=kd(addD(hoje,-j));const o={};
+    if(P[k])o.passos=Math.round(P[k].v);if(Sn[k])o.sono=Math.round(Sn[k].v*10)/10;
+    const c=K[k]||KA[k];if(c)o.kcal=Math.round(c.v);out[k]=o}
+  return{dias:out};
+}
+async function fitSync(manual){if(!N)return;fitManual=manual;$('#fitSt').textContent='Lendo dados do Health Connect…';
+  try{if(N.lerRegistros){aplicaSaude(await lerRegistros(7))}else N.lerSaude(7)}catch(e){$('#fitSt').textContent='Falhou ao ler: '+e}}
+window.__saude=s=>{let r;try{r=JSON.parse(s)}catch(e){return}aplicaSaude(r)};
+function aplicaSaude(r){
   if(r.erro==='permissao'){fitAcao='perm';$('#fitBtn').textContent='Permitir acesso';$('#fitSt').textContent='Falta liberar o acesso aos dados de saúde.';return}
   if(r.erro==='indisponivel'){fitAcao='instalar';$('#fitBtn').textContent='Instalar Health Connect';$('#fitSt').textContent='O Health Connect não está instalado ou precisa de atualização.';return}
   if(r.erro){$('#fitSt').textContent='Erro ao ler: '+String(r.erro);return}
@@ -771,7 +797,8 @@ window.__saude=s=>{
       else salva('saude',k,{...novo,fonte:real&&(passos||sono)?'fit':(old.fonte||'fit'),t:Date.now()});n++}}
   const d=new Date();
   $('#fitSt').textContent=real?`Sincronizado às ${z(d.getHours())}:${z(d.getMinutes())}.`+(n?` ${n} dia(s) atualizados.`:'')
-    :'O acesso está liberado, mas nenhum passo ou sono chegou ao Health Connect nos últimos 7 dias. O problema está entre a pulseira e o Samsung Health (veja abaixo).';
+    :'O acesso está liberado, mas nenhum passo ou sono chegou ao Health Connect nos últimos 7 dias.'+(N.lerRegistros?'':' Atualize o app Android (versão nova no link de download).');
+  if(fitFontes)$('#fitSt').textContent+=' '+fitFontes;
   renderCorpo();
   if(fitManual){const h=(S.saude[kd(d)]||{});diz(h.passos>=10000?L.passosMuitos:h.sono!=null&&h.sono<6?L.sonoPouco:'Dados da pulseira puxados. Agora não tem como mentir pra mim.',true)}
 };
