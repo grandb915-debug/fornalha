@@ -309,7 +309,7 @@ nav a.on{color:var(--gold);background:var(--bg3)}
       <h3>Galaxy Fit 3</h3>
       <p id="fitSt">Verificando o Health Connect…</p>
       <button class="btn" id="fitBtn" type="button">Sincronizar agora</button>
-      <p class="nota">No Samsung Health, abra Configurações, depois Health Connect, e deixe ele compartilhar passos, sono e calorias.</p>
+      <p class="nota">O caminho dos dados é: Galaxy Fit 3 → app Galaxy Wearable → Samsung Health → Health Connect → Fornalha. Se nada chega, confira: 1) no Galaxy Wearable, a pulseira aparece como conectada; 2) no Samsung Health, os passos de hoje aparecem; 3) no Samsung Health, em Configurações &gt; Health Connect, a permissão de gravar passos, sono e calorias está ligada; 4) no app Health Connect, em Dados e acesso &gt; Passos, o Samsung Health aparece como fonte.</p>
     </div>
     <div class="card">
       <h3>Backup dos dados</h3>
@@ -758,10 +758,20 @@ window.__saude=s=>{
   if(r.erro==='indisponivel'){fitAcao='instalar';$('#fitBtn').textContent='Instalar Health Connect';$('#fitSt').textContent='O Health Connect não está instalado ou precisa de atualização.';return}
   if(r.erro){$('#fitSt').textContent='Erro ao ler: '+String(r.erro);return}
   fitAcao='sync';$('#fitBtn').textContent='Sincronizar agora';
-  let n=0;for(const k in (r.dias||{})){const o=r.dias[k];if(!o||!Object.keys(o).length)continue;const old=S.saude[k]||{};
-    const novo={sono:o.sono??old.sono??null,passos:o.passos??old.passos??null,kcal:o.kcal??old.kcal??null,fonte:'fit'};
-    if(old.sono!==novo.sono||old.passos!==novo.passos||old.kcal!==novo.kcal){salva('saude',k,{...novo,t:Date.now()});n++}}
-  const d=new Date();$('#fitSt').textContent=`Sincronizado às ${z(d.getHours())}:${z(d.getMinutes())}.`+(n?` ${n} dia(s) atualizados.`:'');
+  // O Health Connect estima calorias de repouso (TMB) mesmo sem nenhum dado da pulseira.
+  // Por isso calorias só contam quando há passos de verdade naquele dia.
+  let n=0,real=0;for(const k in (r.dias||{})){const o=r.dias[k]||{};
+    const passos=o.passos>0?o.passos:null,sono=o.sono>0?o.sono:null,kcal=passos?(o.kcal||null):null;
+    if(passos||sono)real++;
+    const old=S.saude[k]||{};const base=old.fonte==='fit'?{}:old;
+    const novo={sono:sono??base.sono??null,passos:passos??base.passos??null,kcal:kcal??base.kcal??null};
+    if(old.fonte!=='fit'&&novo.sono==null&&novo.passos==null&&novo.kcal==null)continue;
+    if(old.sono!==novo.sono||old.passos!==novo.passos||old.kcal!==novo.kcal){
+      if(novo.sono==null&&novo.passos==null&&novo.kcal==null)salva('saude',k,null);
+      else salva('saude',k,{...novo,fonte:real&&(passos||sono)?'fit':(old.fonte||'fit'),t:Date.now()});n++}}
+  const d=new Date();
+  $('#fitSt').textContent=real?`Sincronizado às ${z(d.getHours())}:${z(d.getMinutes())}.`+(n?` ${n} dia(s) atualizados.`:'')
+    :'O acesso está liberado, mas nenhum passo ou sono chegou ao Health Connect nos últimos 7 dias. O problema está entre a pulseira e o Samsung Health (veja abaixo).';
   renderCorpo();
   if(fitManual){const h=(S.saude[kd(d)]||{});diz(h.passos>=10000?L.passosMuitos:h.sono!=null&&h.sono<6?L.sonoPouco:'Dados da pulseira puxados. Agora não tem como mentir pra mim.',true)}
 };
