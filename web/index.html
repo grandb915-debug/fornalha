@@ -311,7 +311,7 @@ nav a.on{color:var(--gold);background:var(--bg3)}
 
   <!-- CICLO -->
   <section class="aba" id="aba-ciclo">
-    <div class="secao"><h3>Próximos dias</h3><span>Terço e leitura todo dia</span></div>
+    <div class="secao"><h3>Próximos dias</h3><span>Todo dia: terço, leitura, proteína, passos e sono</span></div>
     <p class="nota" style="margin-top:0">Nenhum dia se repete igual antes de duas semanas. A sequência não tem fim.</p>
     <div class="ciclo" id="ciclo"></div>
   </section>
@@ -352,47 +352,54 @@ fala:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 const T={
 terco:{n:'Rezar o terço',d:'Com calma e presença. Sem correr pelos mistérios.',i:'fe'},
 leitura:{n:'Ler 20 páginas',d:'Do livro da cabeceira. Página pulada não conta.',i:'livro'},
-flex:{n:'100 flexões',d:'Divida em séries se precisar. Mas chegue nas 100.',i:'forca'},
-abs:{n:'100 abdominais',d:'Controle na descida. Nada de embalo.',i:'core'},
-run5:{n:'Correr 5 km',d:'Ritmo constante. Parar no meio não existe.',i:'corre'},
-tiro:{n:'Corrida com tiros: 5 km',d:'Alterne 1 min forte e 2 min leve.',i:'corre'},
-ac_pt:{n:'Academia: peito e tríceps',d:'Carga honesta, execução limpa.',i:'forca'},
-ac_cb:{n:'Academia: costas e bíceps',d:'Puxe como se puxasse o mundo.',i:'forca'},
-ac_pr:{n:'Academia: pernas',d:'Dia que separa os fortes dos que fogem.',i:'forca'},
-ac_om:{n:'Academia: ombros e core',d:'Ombros de quem carrega responsabilidade.',i:'forca'},
-ac_fb:{n:'Academia: corpo inteiro',d:'Tudo trabalha. Nada descansa.',i:'forca'},
-camin:{n:'Caminhada de 40 min',d:'Descanso ativo. Celular no bolso.',i:'corre'},
-mob:{n:'Mobilidade e alongamento: 20 min',d:'Corpo duro quebra. Corpo flexível aguenta.',i:'core'},
-gelo:{n:'Banho gelado',d:'Pelo menos 2 minutos. Respira e encara.',i:'gelo'},
+prot:{n:'Bater 140 g de proteína',d:'Cerca de 1,8 g por kg. Divida em 4 refeições com 30–40 g: ovos, carne, frango, peixe, laticínios, whey.',i:'agua'},
+passos:{n:'8.000 passos ou mais',d:'Fora do treino. É o cardio invisível que seca o corpo.',i:'corre'},
+dormir:{n:'Deitar até as 23h',d:'Meta: 7 a 9 horas de sono. Músculo cresce dormindo, não no ferro.',i:'lua'},
+sup_a:{n:'Força: superior A',d:'Supino 4x5–8 · remada curvada 4x6–8 · desenvolvimento 3x6–8 · barra fixa 3x máx. Pare a 1–2 reps da falha. Bateu o topo das reps? Sobe a carga na próxima.',i:'forca'},
+inf_a:{n:'Força: inferior A',d:'Agachamento 4x5–8 · stiff 3x6–8 · afundo 3x8–10 cada perna · panturrilha 3x10–15. Descanso de 2–3 min nos pesados.',i:'forca'},
+sup_b:{n:'Hipertrofia: superior B',d:'Supino inclinado 3x8–12 · puxada 3x8–12 · paralelas 3x8–12 · remada unilateral 3x10–12 · elevação lateral 3x12–20 · rosca e tríceps 3x10–15.',i:'forca'},
+inf_b:{n:'Hipertrofia: inferior B',d:'Leg press 3x10–15 · terra romeno 3x8–12 · flexora 3x10–15 · búlgaro 3x10 cada · elevação de pernas na barra 3x10–15.',i:'forca'},
+cali:{n:'Calistenia de lutador',d:'Flexões 5 séries parando a 2 reps da falha · barra 4 séries · pistol assistido 3x6 cada · hollow 4x30 s. Anote o total de flexões.',i:'forca'},
+core:{n:'Core de aço: 10 min',d:'Dead bug, pallof e prancha lateral, 3 séries de cada. Abdômen que segura golpe, não só faz crunch.',i:'core'},
+z2:{n:'Zona 2: 40 min',d:'Corrida leve, bike ou escada num ritmo em que dá pra falar frases. Constrói o motor sem roubar o músculo.',i:'corre'},
+tiro:{n:'Intervalado: 8 tiros',d:'Aqueça 10 min. 8x 1 min forte (8 de 10) + 2 min leve. Desaquece 5 min.',i:'corre'},
+longo:{n:'Corrida longa: 7 km',d:'Zona 2, sem olhar o relógio. Paciência também é força.',i:'corre'},
+run5:{n:'Correr 5 km',d:'Ritmo confortável a moderado. Anote o tempo.',i:'corre'},
+luta:{n:'Shadowboxing: 6 rounds de 3 min',d:'Golpes, esquivas, base e trabalho de pés. 1 min de descanso entre rounds.',i:'forca'},
+teste:{n:'Teste do caçador',d:'Máximo de flexões em 2 min e 5 km cronometrado. Anote no diário e compare com 2 semanas atrás.',i:'forca'},
+mob:{n:'Mobilidade: 20 min',d:'Quadril, tornozelo, coluna torácica e ombros. Corpo de lutador é forte E flexível.',i:'core'},
+camin:{n:'Caminhada de 60 min',d:'Recuperação ativa. Celular no bolso.',i:'corre'},
+gelo:{n:'Banho gelado: 2–3 min',d:'Só em dia sem musculação. Gelo logo depois do ferro atrapalha o ganho de músculo.',i:'gelo'},
 cedo:{n:'Acordar antes das 6h',d:'Quem vence a cama vence o dia.',i:'sol'},
 semredes:{n:'Sem redes sociais até o meio-dia',d:'Sua manhã é sua, não do algoritmo.',i:'mente'},
-acucar:{n:'Zero açúcar hoje',d:'Nem doce, nem refrigerante.',i:'mente'},
+acucar:{n:'Zero doce e ultraprocessado',d:'Comida de verdade o dia todo.',i:'mente'},
 cama:{n:'Arrumar a cama ao levantar',d:'Primeira vitória do dia em 60 segundos.',i:'casa'},
 silencio:{n:'10 min de silêncio e oração',d:'Sem fone, sem tela. Só você.',i:'fe'},
 diario:{n:'Escrever 3 metas no diário',d:'No papel. Meta que não é escrita é sonho.',i:'livro'},
 agua:{n:'Beber 3 litros de água',d:'Garrafa do lado o dia todo.',i:'agua'},
 telas:{n:'Sem telas 1h antes de dormir',d:'Seu sono agradece amanhã.',i:'lua'},
-prancha:{n:'Prancha: 3 min no total',d:'Pode dividir. Não pode desistir.',i:'core'},
-dormir:{n:'Deitar antes das 23h',d:'Recuperação também é treino.',i:'lua'},
 ligar:{n:'Ligar para alguém da família',d:'Força também é cuidar dos seus.',i:'fala'},
-ordem:{n:'Organizar o quarto por 15 min',d:'Ambiente bagunçado, mente bagunçada.',i:'casa'}
+ordem:{n:'Organizar o quarto por 15 min',d:'Ambiente bagunçado, mente bagunçada.',i:'casa'},
+/* antigos, mantidos para o histórico */
+flex:{n:'100 flexões',d:'',i:'forca'},abs:{n:'100 abdominais',d:'',i:'core'},prancha:{n:'Prancha: 3 min',d:'',i:'core'},
+ac_pt:{n:'Academia: peito e tríceps',d:'',i:'forca'},ac_cb:{n:'Academia: costas e bíceps',d:'',i:'forca'},ac_pr:{n:'Academia: pernas',d:'',i:'forca'},ac_om:{n:'Academia: ombros e core',d:'',i:'forca'},ac_fb:{n:'Academia: corpo inteiro',d:'',i:'forca'}
 };
-const FIXO=['terco','leitura'];
+const FIXO=['terco','leitura','prot','passos','dormir'];
 const PLAN=[
-{t:'Ignição',x:['ac_pt','flex','cedo','agua'],f:'Ignição. Todo incêndio começa com uma faísca, e a faísca é você. Acende.'},
-{t:'Estrada',x:['run5','abs','gelo','semredes'],f:'Hoje é dia de estrada. Cinco quilômetros e água gelada. Seu corpo vai reclamar. Deixa reclamar.'},
-{t:'Alicerce',x:['ac_cb','abs','cama','diario'],f:'Alicerce. Prédio forte não nasce do telhado. Hoje a gente constrói por baixo.'},
-{t:'Aço flexível',x:['mob','flex','prancha','acucar'],f:'Aço que não dobra, quebra. Hoje você ganha força e mobilidade. E sem açúcar, nem chora.'},
-{t:'Raízes',x:['ac_pr','silencio','telas'],f:'Dia de perna. Árvore sem raiz cai no primeiro vento. Firma esses pés no chão.'},
-{t:'Fôlego',x:['run5','flex','gelo','agua'],f:'Fôlego. Quando o pulmão arder, lembra: é o fogo pegando.'},
-{t:'Recuperação',x:['camin','abs','ligar','ordem'],f:'Recuperação não é folga. É afiar a lâmina pra semana que vem. Caminha, cuida dos teus, arruma a casa.'},
-{t:'Segunda chama',x:['ac_om','flex','cedo','semredes'],f:'Segunda chama. A empolgação já foi embora. Agora sobra o que importa: disciplina. Acorda cedo e vai.'},
-{t:'Velocidade',x:['tiro','abs','acucar','dormir'],f:'Tiros hoje. Corre como se a preguiça estivesse te perseguindo. Porque ela está.'},
-{t:'Forja',x:['ac_fb','flex','gelo','diario'],f:'Dia da forja. Corpo inteiro no fogo. Sai daqui mais duro do que entrou.'},
-{t:'Constância',x:['run5','abs','cama','telas'],f:'Constância. Não é o dia épico que te transforma. É repetir o básico até virar caráter.'},
-{t:'Muralha',x:['ac_pr','flex','prancha','silencio'],f:'Muralha. Perna de novo e prancha. Hoje você vira parede que nada derruba.'},
-{t:'Vigília',x:['run5','abs','agua','semredes'],f:'Vigília. O cansaço vai sussurrar no teu ouvido. Responde com passos.'},
-{t:'Dia do chefe',x:['flex','abs','run5','gelo','cedo'],f:'DIA DO CHEFE. Cem flexões, cem abdominais, cinco quilômetros e água gelada. Hoje se ganha respeito.'}
+{t:'Ignição',x:['sup_a','core','cedo'],f:'Ignição. Hoje o ferro é pesado e a execução é limpa. Ego fica no vestiário.'},
+{t:'Raízes',x:['inf_a','mob','semredes'],f:'Raízes. Perna forte é o chão de todo golpe. Agacha fundo e firma esses pés.'},
+{t:'Fôlego',x:['tiro','luta','gelo'],f:'Fôlego. Tiros e shadowboxing. Quando o pulmão arder, lembra: é o fogo pegando.'},
+{t:'Forja',x:['sup_b','core','diario'],f:'Forja. Hoje é volume: cada série perto do limite. É assim que se esculpe o shape.'},
+{t:'Muralha',x:['inf_b','acucar','telas'],f:'Muralha. Posterior, glúteo e perna inteira. Zero porcaria no prato.'},
+{t:'Motor',x:['z2','cali','cama'],f:'Motor. Zona 2 constrói o pulmão, a calistenia constrói o lutador. Conta as flexões e bate o número da semana passada.'},
+{t:'Recuperação',x:['camin','silencio','ligar','ordem'],f:'Recuperação não é folga. É quando o corpo cobra o que você pagou na semana. Dorme, come, caminha.'},
+{t:'Segunda chama',x:['sup_a','core','cedo','semredes'],f:'Segunda chama. Mesma ficha, mais carga. Se não subiu nada desde semana passada, tá treinando de enfeite.'},
+{t:'Base',x:['inf_a','luta','acucar'],f:'Base. Perna pesada e depois rounds de sombra. Lutador que não tem base cai no primeiro soco.'},
+{t:'Distância',x:['longo','mob','gelo'],f:'Distância. Sete quilômetros sem pressa. Paciência também é força.'},
+{t:'Martelo',x:['sup_b','core','diario'],f:'Martelo. Volume de novo. Cada repetição martela o corpo que você quer.'},
+{t:'Alicerce',x:['inf_b','cama','telas'],f:'Alicerce. Último treino de perna do ciclo. Deixa tudo lá.'},
+{t:'Dia do caçador',x:['teste','luta','gelo','cedo'],f:'DIA DO CAÇADOR. Flexões no limite e 5 km no cronômetro. Hoje você descobre se evoluiu ou se só se iludiu.'},
+{t:'Recuperação',x:['camin','mob','silencio','agua'],f:'Recuperação. Corpo estica, mente aquieta. Amanhã começa um ciclo mais pesado que este.'}
 ];
 
 /* ---------- FALAS ---------- */
@@ -451,7 +458,14 @@ tiro:'Tiros feitos. A preguiça ficou comendo poeira lá atrás.',
 flex:'Cem vezes você empurrou o mundo pra longe. Ele cedeu.',
 abs:'Núcleo de aço. É dali que nasce todo golpe.',
 gelo:'Água gelada e você nem piscou. Medo, anota esse nome: é teu dono agora.',
-cedo:'Acordou antes do sol. Hoje ele que tá correndo atrás de você.'
+cedo:'Acordou antes do sol. Hoje ele que tá correndo atrás de você.',
+prot:'Proteína batida. Sem tijolo não tem prédio.',
+passos:'Oito mil passos. Ninguém fica seco sentado.',
+dormir:'Na cama no horário. Amanhã você acorda mais forte do que deitou.',
+cali:'Anotou as flexões? Semana que vem esse número sobe. Não é pedido.',
+luta:'Seis rounds de sombra. Se a sombra tivesse cara, tava quebrada.',
+teste:'Teste feito. Número no papel não mente. Agora supera ele.',
+sup_a:'Ferro pesado domado. Respeito.',inf_a:'Perna destruída. É assim que tem que ser.',sup_b:'Volume pago. O shape agradece.',inf_b:'Perna em chamas. Amanhã você anda torto e orgulhoso.',z2:'Motor ligado. Pulmão de caçador.',longo:'Sete quilômetros. Cabeça vence o corpo.'
 },
 ultima:[
 'Falta UMA. Só uma. Termina isso e o dia é teu.',
